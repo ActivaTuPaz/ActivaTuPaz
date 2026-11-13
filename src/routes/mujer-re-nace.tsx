@@ -125,34 +125,6 @@ function MujerRenace() {
         </div>
       </section>
 
-      {/* GALERÍA placeholder */}
-      <section className="py-24 px-6 bg-beige/30 border-y border-earth/5">
-        <div className="max-w-screen-xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="eyebrow text-sage">Encuentros</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 italic text-balance">
-              Espacios para habitar.
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
-            {[
-              "aspect-[3/4]",
-              "aspect-[3/4] mt-8 md:mt-12",
-              "aspect-[3/4]",
-              "aspect-[3/4] mt-8 md:mt-12",
-            ].map((ratio, i) => (
-              <div
-                key={i}
-                className={`${ratio} rounded-3xl bg-gradient-to-br from-rose/25 via-beige to-sage/20 ring-1 ring-earth/5`}
-                aria-hidden="true"
-              />
-            ))}
-          </div>
-          <p className="text-center mt-8 text-xs uppercase tracking-widest text-earth/40">
-            Próximamente · Fotografía y reels del encuentro
-          </p>
-        </div>
-      </section>
 
       {/* CTA */}
       {/* INVERSIÓN */}
