@@ -402,11 +402,27 @@ function SesionDetailPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div
+            className={`grid gap-6 mx-auto ${
+              session.pasos.length === 1
+                ? "grid-cols-1 max-w-md"
+                : session.pasos.length === 2
+                ? "sm:grid-cols-2 max-w-3xl"
+                : session.pasos.length === 3
+                ? "sm:grid-cols-2 lg:grid-cols-3 max-w-5xl"
+                : session.pasos.length === 4
+                ? "sm:grid-cols-2 lg:grid-cols-4 max-w-screen-xl"
+                : "sm:grid-cols-2 lg:grid-cols-3 max-w-6xl"
+            }`}
+          >
             {session.pasos.map((paso, idx) => (
               <div
                 key={idx}
-                className="bg-cream/90 border border-earth/10 rounded-3xl p-8 flex flex-col justify-between shadow-soft hover:-translate-y-1 transition-all duration-300"
+                className={`bg-cream/90 border border-earth/10 rounded-3xl p-8 flex flex-col justify-between shadow-soft hover:-translate-y-1 transition-all duration-300 ${
+                  session.pasos.length === 3 && idx === 2
+                    ? "sm:col-span-2 sm:max-w-md sm:w-full sm:mx-auto lg:col-span-1 lg:max-w-none"
+                    : ""
+                }`}
               >
                 <div>
                   <span className={`font-serif italic text-3xl ${accentText} block mb-4 opacity-75`}>
@@ -575,7 +591,7 @@ function SesionDetailPage() {
             <div>
               <span className="eyebrow text-rose">Catálogo de sesiones</span>
               <h2 className="font-serif text-3xl md:text-4xl mt-2 text-balance">
-                Otras opciones para tu momento
+                {otherSessions.length === 1 ? "Otra opción para tu momento" : "Otras opciones para tu momento"}
               </h2>
             </div>
             <Link
@@ -587,7 +603,7 @@ function SesionDetailPage() {
             </Link>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className={`grid gap-6 mx-auto ${otherSessions.length === 1 ? "max-w-xl" : "sm:grid-cols-2 max-w-4xl"}`}>
             {otherSessions.map((other) => {
               const otherAccentColor =
                 other.accent === "sage"

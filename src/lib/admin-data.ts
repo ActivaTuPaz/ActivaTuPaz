@@ -190,20 +190,6 @@ export const defaultSessionsData: SessionsData = {
       hasPromo: false,
       oldPrice: "",
       isPopular: false
-    },
-    {
-      id: "2",
-      slug: "super-power",
-      icon: "zap",
-      eyebrow: "Inmersión profunda",
-      title: "Sesión Súper Power",
-      description: "Decodificá un síntoma específico. Entramos al origen biológico y transgeneracional de eso que tu cuerpo está expresando.",
-      duration: "120 minutos",
-      detail: "Decodificá tu síntoma",
-      price: "$99.999",
-      hasPromo: true,
-      oldPrice: "$120.000",
-      isPopular: true
     }
   ]
 };

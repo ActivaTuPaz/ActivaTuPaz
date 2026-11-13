@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -12,6 +13,7 @@ import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { FaqFloat } from "@/components/faq-float";
 
 function NotFoundComponent() {
   return (
@@ -112,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className="scroll-smooth">
       <head>
         <HeadContent />
       </head>
@@ -124,10 +126,120 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function scrollToSection(targetId: string) {
+  const targetEl = document.getElementById(targetId);
+  if (!targetEl) return;
+
+  const header = document.querySelector("header");
+  const headerHeight = header ? header.getBoundingClientRect().height : 68;
+
+  const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+  const targetRect = targetEl.getBoundingClientRect();
+  const targetTop = currentScrollY + targetRect.top;
+
+  // Encontrar el contenedor o título de contenido principal dentro de la sección
+  const content = targetEl.querySelector<HTMLElement>(".max-w-screen-xl") || targetEl;
+  const contentRect = content.getBoundingClientRect();
+  const contentTop = currentScrollY + contentRect.top;
+  const contentHeight = contentRect.height;
+
+  const viewportHeight = window.innerHeight;
+  const availableHeight = viewportHeight - headerHeight;
+  const isMobile = window.innerWidth < 640;
+
+  // Calculamos el scroll óptimo para centrar la sección en la pantalla
+  let targetScrollY: number;
+
+  if (contentHeight > 0 && contentHeight < availableHeight - 40) {
+    // Si el contenido entra en el área visible, lo centramos verticalmente debajo de la cabecera
+    const extraSpace = availableHeight - contentHeight;
+    targetScrollY = contentTop - headerHeight - (extraSpace / 2);
+  } else {
+    // Si la sección es más alta o en móvil, ubicamos el contenido justo debajo del header con respiro elegante
+    const topGap = isMobile ? 14 : 24;
+    targetScrollY = contentTop - headerHeight - topGap;
+  }
+
+  // Asegurar que baje lo suficiente para que la sección anterior quede 100% fuera de vista
+  const minScroll = targetTop - headerHeight + (isMobile ? 6 : 14);
+  if (targetScrollY < minScroll) {
+    targetScrollY = minScroll;
+  }
+
+  const maxScroll = document.documentElement.scrollHeight - viewportHeight;
+  targetScrollY = Math.max(0, Math.min(targetScrollY, maxScroll));
+
+  window.scrollTo({
+    top: Math.round(targetScrollY),
+    behavior: "smooth",
+  });
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const isAdmin = router.state.location.pathname.startsWith('/admin');
+
+  // Transiciones y desplazamientos suaves universales para todos los botones y anclas
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleAnchorClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement)?.closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!anchor) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
+
+      try {
+        const targetUrl = new URL(anchor.href, window.location.href);
+        const isSamePage =
+          targetUrl.origin === window.location.origin &&
+          targetUrl.pathname === window.location.pathname;
+
+        if (isSamePage && targetUrl.hash) {
+          const targetId = decodeURIComponent(targetUrl.hash.slice(1));
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            scrollToSection(targetId);
+            window.history.pushState(null, "", targetUrl.hash);
+          }
+        }
+      } catch {
+        if (href.startsWith("#") && href.length > 1) {
+          const targetId = decodeURIComponent(href.slice(1));
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            scrollToSection(targetId);
+            window.history.pushState(null, "", href);
+          }
+        }
+      }
+    };
+
+    document.addEventListener("click", handleAnchorClick, { capture: true });
+    return () => {
+      document.removeEventListener("click", handleAnchorClick, { capture: true });
+    };
+  }, []);
+
+  // Navegación suave inicial o cambio de hash
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = router.state.location.hash || window.location.hash;
+    if (hash) {
+      const cleanHash = hash.startsWith("#") ? hash.slice(1) : hash;
+      const targetEl = document.getElementById(decodeURIComponent(cleanHash));
+      if (targetEl) {
+        const timer = setTimeout(() => {
+          scrollToSection(decodeURIComponent(cleanHash));
+        }, 120);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [router.state.location.pathname, router.state.location.hash]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -137,6 +249,7 @@ function RootComponent() {
           <Outlet />
         </main>
         {!isAdmin && <SiteFooter />}
+        {!isAdmin && <FaqFloat />}
         {!isAdmin && <WhatsAppFloat />}
       </div>
     </QueryClientProvider>

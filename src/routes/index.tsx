@@ -3,6 +3,8 @@ import { ArrowDown, ArrowRight, Check, CheckCircle2, Clock, Compass, Download, F
 import lorenaReal from "@/assets/lorena-real.jpg";
 import todoEsDivino from "@/assets/todo-es-divino.jpg";
 import handsCup from "@/assets/hands-cup.jpg";
+import exploradoraImg from "@/assets/exploradora.webp";
+import familiaImg from "@/assets/familia.webp";
 import desdeLaRaiz from "@/assets/desde-la-raiz.jpg";
 import mujerRenace from "@/assets/mujer-renace.jpg";
 import mentoriaMaestras from "@/assets/mentoria-maestras.jpg";
@@ -225,35 +227,25 @@ const paletteStyles: Record<string, { bg: string; ring: string; chip: string; qu
   mint:  { bg: "bg-gradient-to-br from-mint/25 via-cream to-sage/20", ring: "ring-mint/40", chip: "bg-mint/35 text-earth", quote: "text-sage/70" },
 };
 
-const recursos = [
-  {
-    icon: Headphones,
-    eyebrow: "Meditación guiada",
-    title: "Conectar con tu Ser",
-    text: "Una práctica de 15 minutos para volver al centro de tu pecho y reencontrarte con tu esencia.",
-    file: "/recursos/meditacion-conectar-con-tu-ser.pdf",
-    accent: "sage" as const,
-  },
-  {
-    icon: Heart,
-    eyebrow: "Meditación guiada",
-    title: "Soltar pesos, cortar lealtades",
-    text: "Ceremonia íntima para devolver con amor lo que no es tuyo y honrar a tu sistema familiar.",
-    file: "/recursos/meditacion-cortar-lealtades-invisibles.pdf",
-    accent: "rose" as const,
-  },
-  {
-    icon: TreeDeciduous,
-    eyebrow: "Guía práctica",
-    title: "Tu árbol genealógico",
-    text: "Mini-libro paso a paso para armar tu árbol y descubrir las lealtades invisibles que te habitan.",
-    file: "/recursos/guia-arbol-genealogico.pdf",
-    accent: "bloom" as const,
-  },
-];
 
 function Index() {
   const { heroData, methodologyData, sessionsData } = Route.useLoaderData();
+
+  const exploradoraCard = sessionsData.cards.find(
+    (c) => c.slug === "exploradora" || c.title.toLowerCase().includes("explora")
+  );
+  const exploradoraPrice = exploradoraCard?.price || "$45.000";
+  const exploradoraDuration = exploradoraCard?.duration || "30 minutos";
+  const exploradoraWaMessage = "Hola Lorena, quiero reservar una Sesión Exploradora de 30 minutos.";
+  const exploradoraWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(exploradoraWaMessage)}`;
+
+  const constelacionesCard = sessionsData.cards.find(
+    (c) => c.slug === "constelaciones" || c.title.toLowerCase().includes("constela")
+  );
+  const constelacionesPrice = constelacionesCard?.price || "$85.000";
+  const constelacionesDuration = constelacionesCard?.duration || "90 minutos";
+  const constelacionesWaMessage = "Hola Lorena, quiero reservar una sesión individual de Constelaciones Familiares.";
+  const constelacionesWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(constelacionesWaMessage)}`;
 
   const renderTitle = (title: string) => {
     // Allows wrapping text in *asterisks* to make it italic and bloom colored
@@ -296,13 +288,13 @@ function Index() {
               </a>
               <a
                 href="#servicios"
-                className="inline-flex items-center justify-center px-8 py-4 rounded-full text-sm font-medium tracking-wide border border-earth/15 hover:border-earth/40 transition-colors"
+                className="inline-flex items-center justify-center px-8 py-4 rounded-full text-sm font-medium tracking-wide border border-earth/15 hover:border-earth/40 hover:bg-earth/5 transition-all duration-300 active:scale-95 shadow-soft"
               >
                 Ver Programas y Acompañamientos
               </a>
             </div>
-            <a
-              href="#recursos"
+            <Link
+              to="/recursos"
               className="mt-6 inline-flex items-center gap-3 text-xs text-earth/70 hover:text-earth transition-colors group animate-reveal"
               style={{ animationDelay: "480ms" }}
             >
@@ -312,24 +304,21 @@ function Index() {
               <span className="underline underline-offset-4 decoration-earth/20">
                 {heroData.ctaText}
               </span>
-            </a>
+            </Link>
             <div className="mt-6 flex items-center gap-3 text-xs text-earth/60">
               <span className="size-1.5 rounded-full bg-mint" />
               <span>Sesiones presenciales en La Plata y online en todo el mundo</span>
             </div>
           </div>
 
-          <div className="order-1 md:order-2 relative animate-reveal">
+          <div className="order-1 md:order-2 relative animate-reveal flex justify-center">
             <img
               src={heroData.mainImage}
               alt="Lorena Calcopietro, terapeuta en biodecodificación emocional"
               width={1024}
               height={1280}
-              className="w-full max-w-md mx-auto aspect-[4/5] object-cover rounded-[2rem] ring-1 ring-earth/10 shadow-lift"
+              className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-[500px] aspect-[4/5] object-cover rounded-[2.5rem] ring-1 ring-earth/10 shadow-lift"
             />
-            <div className="hidden md:block absolute -bottom-6 -left-6 w-44 rotate-[-4deg] rounded-2xl overflow-hidden ring-1 ring-earth/10 shadow-lift aspect-[4/5]">
-              <img src={heroData.secondaryImage} alt="Lorena Calcopietro Secundaria" className="w-full h-full object-cover" />
-            </div>
           </div>
         </div>
       </section>
@@ -410,111 +399,111 @@ function Index() {
       </section>
 
       {/* NUEVA SECCIÓN SERVICIOS */}
-      <section id="servicios" className="py-24 px-6 bg-[#E8E2D9] border-t border-earth/5">
+      <section id="servicios" className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 bg-[#E8E2D9] border-t border-earth/5">
         <div className="max-w-screen-xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-16">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12 md:mb-16">
             <span className="eyebrow text-rose">Modalidades</span>
-            <h2 className="font-serif text-3xl md:text-5xl text-earth mt-4 mb-6">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl text-earth mt-2 sm:mt-3 mb-3 sm:mb-4">
               ¿Cómo podemos {renderTitle("*trabajar*")} juntos?
             </h2>
-            <p className="text-earth/70 text-lg text-balance">
+            <p className="text-earth/70 text-sm sm:text-base md:text-lg text-pretty max-w-xl mx-auto">
               Elegí la opción que mejor se adapte a vos. Desde un encuentro puntual para destrabar algo urgente, hasta procesos profundos de transformación de varias semanas.
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6 md:gap-10">
-            {/* Tarjeta A: Sesión 1 a 1 */}
-            <div className="bg-sand rounded-[2rem] p-8 md:p-12 shadow-soft flex flex-col h-full border border-earth/10 relative overflow-hidden group hover:border-earth/20 transition-colors duration-500">
+          <div className="grid lg:grid-cols-2 gap-5 sm:gap-6 md:gap-10">
+            {/* Tarjeta A: Sesión Exploradora (Etapa Inicial) */}
+            <div className="bg-sand rounded-2xl sm:rounded-3xl md:rounded-[2rem] p-5 sm:p-7 md:p-10 lg:p-12 shadow-soft flex flex-col h-full border border-earth/10 relative overflow-hidden group hover:border-earth/20 transition-colors duration-500">
               {/* Decorative elements */}
               <div className="absolute top-0 right-0 w-48 h-48 bg-mint/20 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-mint/30 transition-colors duration-500" />
               <div className="absolute bottom-0 left-0 w-32 h-32 bg-peach/20 rounded-full blur-2xl -ml-10 -mb-10" />
               
               <div className="relative z-10 flex-1">
-                <span className="eyebrow text-sage mb-4 block">Encuentro único</span>
-                <h3 className="font-serif text-3xl md:text-4xl text-earth mb-4">Sesión Individual 1 a 1</h3>
-                <p className="text-earth/70 mb-8 text-pretty">
-                  Un espacio seguro para abordar temas específicos, destrabar emociones y encontrar claridad inmediata mediante la biodecodificación. Ideal si es tu primera vez o necesitas tratar un tema puntual.
+                <span className="eyebrow text-sage mb-2 sm:mb-3 block text-[11px] sm:text-xs">Etapa inicial · Primer acercamiento</span>
+                <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl text-earth mb-2 sm:mb-3">Sesión Exploradora</h3>
+                <p className="text-earth/70 text-xs sm:text-sm md:text-base mb-4 sm:mb-6 text-pretty leading-relaxed">
+                  Un espacio íntimo y accesible de 30 minutos para poner en palabras lo que estás viviendo, bajar el ritmo y dar tu primer paso con calma y claridad.
                 </p>
                 
-                <ul className="space-y-5 mb-10">
-                  <li className="flex items-start gap-4">
-                    <div className="size-6 rounded-full bg-mint/20 flex items-center justify-center shrink-0 mt-0.5 text-sage">
-                      <CheckCircle2 className="size-4" />
+                <ul className="space-y-2.5 sm:space-y-3.5 mb-5 sm:mb-8">
+                  <li className="flex items-start gap-2.5 sm:gap-3.5">
+                    <div className="size-5 sm:size-6 rounded-full bg-mint/20 flex items-center justify-center shrink-0 mt-0.5 text-sage">
+                      <CheckCircle2 className="size-3.5 sm:size-4" />
                     </div>
-                    <span className="text-earth/80 text-sm md:text-base">Decodificación del origen de un síntoma físico o patrón emocional.</span>
+                    <span className="text-earth/80 text-xs sm:text-sm md:text-base leading-snug sm:leading-relaxed">30 minutos dedicados exclusivamente a vos para escuchar tu historia.</span>
                   </li>
-                  <li className="flex items-start gap-4">
-                    <div className="size-6 rounded-full bg-mint/20 flex items-center justify-center shrink-0 mt-0.5 text-sage">
-                      <CheckCircle2 className="size-4" />
+                  <li className="flex items-start gap-2.5 sm:gap-3.5">
+                    <div className="size-5 sm:size-6 rounded-full bg-mint/20 flex items-center justify-center shrink-0 mt-0.5 text-sage">
+                      <CheckCircle2 className="size-3.5 sm:size-4" />
                     </div>
-                    <span className="text-earth/80 text-sm md:text-base">Análisis de tu árbol genealógico (lealtades y programas invisibles).</span>
+                    <span className="text-earth/80 text-xs sm:text-sm md:text-base leading-snug sm:leading-relaxed">Ordenamos el caos inicial y ponemos nombre a lo que pide ser visto.</span>
                   </li>
-                  <li className="flex items-start gap-4">
-                    <div className="size-6 rounded-full bg-mint/20 flex items-center justify-center shrink-0 mt-0.5 text-sage">
-                      <CheckCircle2 className="size-4" />
+                  <li className="flex items-start gap-2.5 sm:gap-3.5">
+                    <div className="size-5 sm:size-6 rounded-full bg-mint/20 flex items-center justify-center shrink-0 mt-0.5 text-sage">
+                      <CheckCircle2 className="size-3.5 sm:size-4" />
                     </div>
-                    <span className="text-earth/80 text-sm md:text-base">Herramientas prácticas para integrar la sanación en tu día a día.</span>
+                    <span className="text-earth/80 text-xs sm:text-sm md:text-base leading-snug sm:leading-relaxed">Te llevás una orientación consciente sobre el camino más adecuado para avanzar.</span>
                   </li>
                 </ul>
               </div>
               
-              <div className="relative z-10 flex flex-col sm:flex-row gap-3 mt-auto pt-8 border-t border-earth/10">
+              <div className="relative z-10 flex flex-col sm:flex-row gap-2.5 sm:gap-3 mt-auto pt-4 sm:pt-6 md:pt-8 border-t border-earth/10">
                 <a
-                  href={WHATSAPP_URL}
+                  href={exploradoraWaUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-earth text-sand px-6 py-3.5 rounded-full text-xs font-medium tracking-wide hover:bg-earth/90 transition-all duration-300 active:scale-95 shadow-soft"
+                  className="inline-flex items-center justify-center gap-2 bg-earth text-sand px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-full text-xs font-medium tracking-wide hover:bg-earth/90 transition-all duration-300 active:scale-95 shadow-soft"
                 >
-                  <MessageCircle className="size-3.5" /> Reservar Sesión Individual
+                  <MessageCircle className="size-3.5" /> Reservar Sesión Exploradora
                 </a>
                 <a
-                  href="#sesiones"
-                  className="inline-flex items-center justify-center px-6 py-3.5 rounded-full text-xs font-medium tracking-wide border border-earth/20 text-earth hover:border-earth/50 hover:bg-earth/5 transition-all duration-300"
+                  href="#por-donde-empezar"
+                  className="inline-flex items-center justify-center px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-full text-xs font-medium tracking-wide border border-earth/20 text-earth hover:border-earth/50 hover:bg-earth/5 transition-all duration-300 active:scale-95 shadow-soft"
                 >
-                  Ver opciones y precios
+                  Ver sesión exploradora
                 </a>
               </div>
             </div>
 
             {/* Tarjeta B: Programas */}
-            <div className="bg-earth text-sand rounded-[2rem] p-8 md:p-12 shadow-lift flex flex-col h-full relative overflow-hidden group hover:shadow-2xl transition-shadow duration-500">
+            <div className="bg-earth text-sand rounded-2xl sm:rounded-3xl md:rounded-[2rem] p-5 sm:p-7 md:p-10 lg:p-12 shadow-lift flex flex-col h-full relative overflow-hidden group hover:shadow-2xl transition-shadow duration-500">
               {/* Decorative elements */}
               <div className="absolute top-0 right-0 w-64 h-64 bg-rose/15 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-rose/25 transition-colors duration-500" />
               <div className="absolute bottom-0 left-0 w-40 h-40 bg-sand/5 rounded-full blur-2xl -ml-10 -mb-10" />
               
               <div className="relative z-10 flex-1">
-                <span className="eyebrow text-rose mb-4 block">Procesos profundos</span>
-                <h3 className="font-serif text-3xl md:text-4xl mb-4">Programas y Formaciones</h3>
-                <p className="text-sand/80 mb-8 text-pretty">
+                <span className="eyebrow text-rose mb-2 sm:mb-3 block text-[11px] sm:text-xs">Procesos profundos · Transformación</span>
+                <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl mb-2 sm:mb-3">Programas y Formaciones</h3>
+                <p className="text-sand/80 text-xs sm:text-sm md:text-base mb-4 sm:mb-6 text-pretty leading-relaxed">
                   Experiencias intensivas (grupales o individuales) de varias semanas para quienes buscan una transformación de raíz, ritualizada y sostenida en el tiempo.
                 </p>
                 
-                <ul className="space-y-5 mb-10">
-                  <li className="flex items-start gap-4">
-                    <div className="size-6 rounded-full bg-rose/20 flex items-center justify-center shrink-0 mt-0.5 text-rose">
-                      <CheckCircle2 className="size-4" />
+                <ul className="space-y-2.5 sm:space-y-3.5 mb-5 sm:mb-8">
+                  <li className="flex items-start gap-2.5 sm:gap-3.5">
+                    <div className="size-5 sm:size-6 rounded-full bg-rose/20 flex items-center justify-center shrink-0 mt-0.5 text-rose">
+                      <CheckCircle2 className="size-3.5 sm:size-4" />
                     </div>
-                    <span className="text-sand/90 text-sm md:text-base">Encuentros semanales recurrentes para anclar e integrar los cambios.</span>
+                    <span className="text-sand/90 text-xs sm:text-sm md:text-base leading-snug sm:leading-relaxed">Encuentros semanales recurrentes para anclar e integrar los cambios.</span>
                   </li>
-                  <li className="flex items-start gap-4">
-                    <div className="size-6 rounded-full bg-rose/20 flex items-center justify-center shrink-0 mt-0.5 text-rose">
-                      <CheckCircle2 className="size-4" />
+                  <li className="flex items-start gap-2.5 sm:gap-3.5">
+                    <div className="size-5 sm:size-6 rounded-full bg-rose/20 flex items-center justify-center shrink-0 mt-0.5 text-rose">
+                      <CheckCircle2 className="size-3.5 sm:size-4" />
                     </div>
-                    <span className="text-sand/90 text-sm md:text-base">Grupos exclusivos de mujeres, mentorías y procesos 1 a 1 de meses.</span>
+                    <span className="text-sand/90 text-xs sm:text-sm md:text-base leading-snug sm:leading-relaxed">Grupos exclusivos de mujeres, mentorías y procesos 1 a 1 de meses.</span>
                   </li>
-                  <li className="flex items-start gap-4">
-                    <div className="size-6 rounded-full bg-rose/20 flex items-center justify-center shrink-0 mt-0.5 text-rose">
-                      <CheckCircle2 className="size-4" />
+                  <li className="flex items-start gap-2.5 sm:gap-3.5">
+                    <div className="size-5 sm:size-6 rounded-full bg-rose/20 flex items-center justify-center shrink-0 mt-0.5 text-rose">
+                      <CheckCircle2 className="size-3.5 sm:size-4" />
                     </div>
-                    <span className="text-sand/90 text-sm md:text-base">Material de apoyo exclusivo, ejercicios en casa y soporte continuo.</span>
+                    <span className="text-sand/90 text-xs sm:text-sm md:text-base leading-snug sm:leading-relaxed">Material de apoyo exclusivo, ejercicios en casa y soporte continuo.</span>
                   </li>
                 </ul>
               </div>
               
-              <div className="relative z-10 flex flex-col sm:flex-row gap-3 mt-auto pt-8 border-t border-sand/10">
+              <div className="relative z-10 flex flex-col sm:flex-row gap-2.5 sm:gap-3 mt-auto pt-4 sm:pt-6 md:pt-8 border-t border-sand/10">
                 <a
                   href="#programas"
-                  className="inline-flex items-center justify-center gap-2 bg-sand text-earth px-6 py-3.5 rounded-full text-xs font-medium tracking-wide hover:bg-white transition-all duration-300 active:scale-95 shadow-soft"
+                  className="inline-flex items-center justify-center gap-2 bg-sand text-earth px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-full text-xs font-medium tracking-wide hover:bg-white transition-all duration-300 active:scale-95 shadow-soft"
                 >
                   Ver Próximas Fechas y Programas <ArrowRight className="size-3.5" />
                 </a>
@@ -524,369 +513,247 @@ function Index() {
         </div>
       </section>
 
-      {/* NUEVO BLOQUE: ¿POR DÓNDE EMPEZAR? */}
-      <section id="por-donde-empezar" className="py-24 px-6 relative overflow-hidden bg-sand border-t border-earth/5">
-        {/* Fondo sutil con resplandor orgánico */}
-        <div aria-hidden className="absolute inset-0 pointer-events-none -z-10">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-gradient-to-r from-rose/10 via-bloom/10 to-sage/10 blur-3xl rounded-full opacity-60" />
+      {/* SECCIÓN DESTACADA: SESIÓN EXPLORADORA (PUERTA DE ENTRADA Y GUÍA) */}
+      <section id="por-donde-empezar" className="py-14 sm:py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden bg-sand border-t border-earth/5">
+        {/* Fondo sutil con resplandor orgánico e imagen exploradora como tatuaje / marca de agua */}
+        <div aria-hidden className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[700px] h-[350px] sm:h-[500px] bg-gradient-to-tr from-sage/15 via-bloom/10 to-rose/10 blur-3xl rounded-full opacity-60" />
+          <img
+            src={exploradoraImg}
+            alt=""
+            className="absolute right-0 sm:right-16 md:right-28 lg:right-40 xl:right-48 top-16 sm:top-1/2 sm:-translate-y-1/2 w-48 sm:w-80 md:w-96 lg:w-[420px] max-h-[70%] sm:max-h-[85%] object-contain select-none pointer-events-none opacity-20 sm:opacity-60 lg:opacity-85 transition-opacity"
+          />
         </div>
 
-        <div className="max-w-screen-xl mx-auto">
-          {/* Encabezado del bloque */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="eyebrow text-rose">Guía para tu camino</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
-              ¿Por dónde <span className="italic text-bloom">empezar</span>?
+        <div className="max-w-screen-xl mx-auto relative z-10">
+          <div className="max-w-3xl space-y-6 sm:space-y-8 animate-fade">
+            {/* Badges superiores */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-sage/15 text-sage text-[11px] sm:text-xs font-semibold uppercase tracking-wider">
+                <Compass className="size-3 sm:size-3.5 shrink-0" />
+                <span>El punto de partida · Tu primer acercamiento</span>
+              </div>
+              <span className="text-[11px] sm:text-xs font-semibold text-earth/70 bg-cream/90 border border-earth/10 px-2.5 sm:px-3 py-1 rounded-full shadow-xs">
+                {exploradoraDuration} · {exploradoraPrice}
+              </span>
+            </div>
+
+            {/* Título de impacto Garamond */}
+            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-earth leading-[1.14] sm:leading-[1.08] text-balance">
+              ¿No sabés por dónde empezar?{" "}
+              <span className="italic text-bloom block sm:inline">Empecemos por conocernos.</span>
             </h2>
-            <p className="text-earth/70 text-pretty text-base md:text-lg">
-              Cada historia pide su propio tiempo y espacio. Elegí la opción que mejor conecte con lo que hoy estás sintiendo:
-            </p>
-          </div>
 
-          {/* 4 opciones en fila (apiladas en móvil, 2 en tablet, 4 en desktop) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-            {/* Opción 1: Sesión Exploradora */}
-            <Link
-              to="/sesiones/$slug"
-              params={{ slug: "exploradora" }}
-              className="group cursor-pointer bg-cream/95 backdrop-blur-sm border border-earth/10 hover:border-sage/50 rounded-3xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 shadow-soft hover:shadow-lift relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-28 h-28 bg-sage/5 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-700" />
-              
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <div className="size-11 rounded-2xl bg-sage/15 text-sage grid place-items-center group-hover:scale-110 transition-transform duration-500 shadow-sm">
-                    <Compass className="size-5" />
-                  </div>
-                  <span className="font-serif italic text-3xl text-earth/20 group-hover:text-sage/40 transition-colors">
-                    01
-                  </span>
+            {/* Párrafos de copywriting curado */}
+            <div className="space-y-3 sm:space-y-4 text-earth/75 text-sm sm:text-base md:text-lg leading-relaxed font-light text-pretty">
+              <p>
+                A veces sabemos que algo nos duele, nos incomoda o se repite en nuestras vidas, pero no sabemos con exactitud por dónde empezar a mirarlo o qué tipo de ayuda buscar.
+              </p>
+              <p>
+                La <strong className="font-medium text-earth">Sesión Exploradora</strong> es un puente de confianza y escucha: 30 minutos dedicados exclusivamente a vos para bajar el ritmo, ordenar el caos inicial y sentir si mi mirada terapéutica resuena con lo que estás necesitando hoy.
+              </p>
+            </div>
+
+            {/* 3 micro-pilares diferenciadores adaptados a móvil (fila compacta en móvil, columnas en tablet/desktop) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1 sm:pt-2">
+              <div className="bg-cream/90 backdrop-blur-sm border border-earth/10 rounded-2xl p-3.5 sm:p-4 shadow-soft flex sm:flex-col items-start gap-3 sm:gap-2">
+                <div className="size-9 rounded-xl bg-sage/15 text-sage grid place-items-center shrink-0 sm:mb-2">
+                  <Sparkles className="size-4" />
                 </div>
-
-                <div className="mb-2.5">
-                  <span className="eyebrow text-[10px] bg-sage/15 text-sage px-2.5 py-0.5 rounded-full uppercase tracking-wider font-semibold">
-                    Primer acercamiento
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-2xl text-earth mb-2.5 leading-snug group-hover:text-sage transition-colors">
-                  Quiero conocerte primero
-                </h3>
-
-                <p className="text-xs sm:text-sm text-earth/65 leading-relaxed mb-6">
-                  Sentís curiosidad o dudas y necesitás un espacio accesible de 30 minutos para poner palabras a lo que te pasa y sentir si mi mirada resuena con vos.
-                </p>
-              </div>
-
-              <div className="pt-5 border-t border-earth/10 flex items-center justify-between mt-auto">
-                <span className="text-[11px] font-semibold tracking-wide uppercase text-sage group-hover:underline">
-                  Descubrí la Exploradora
-                </span>
-                <div className="size-7 rounded-full bg-sage/10 text-sage group-hover:bg-sage group-hover:text-white grid place-items-center transition-all duration-300 shrink-0 ml-2">
-                  <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <div>
+                  <h3 className="font-serif text-sm sm:text-base text-earth font-semibold mb-0.5 sm:mb-1">Claridad inicial</h3>
+                  <p className="text-xs text-earth/65 leading-relaxed">
+                    Ponemos en orden lo que sentís para empezar a comprender el origen de tu malestar.
+                  </p>
                 </div>
               </div>
-            </Link>
 
-            {/* Opción 2: Constelaciones Familiares */}
-            <Link
-              to="/sesiones/$slug"
-              params={{ slug: "constelaciones" }}
-              className="group cursor-pointer bg-cream/95 backdrop-blur-sm border border-earth/10 hover:border-bloom/50 rounded-3xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 shadow-soft hover:shadow-lift relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-28 h-28 bg-bloom/5 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-700" />
-
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <div className="size-11 rounded-2xl bg-bloom/15 text-bloom grid place-items-center group-hover:scale-110 transition-transform duration-500 shadow-sm">
-                    <TreeDeciduous className="size-5" />
-                  </div>
-                  <span className="font-serif italic text-3xl text-earth/20 group-hover:text-bloom/40 transition-colors">
-                    02
-                  </span>
+              <div className="bg-cream/90 backdrop-blur-sm border border-earth/10 rounded-2xl p-3.5 sm:p-4 shadow-soft flex sm:flex-col items-start gap-3 sm:gap-2">
+                <div className="size-9 rounded-xl bg-bloom/15 text-bloom grid place-items-center shrink-0 sm:mb-2">
+                  <Clock className="size-4" />
                 </div>
-
-                <div className="mb-2.5">
-                  <span className="eyebrow text-[10px] bg-bloom/15 text-bloom px-2.5 py-0.5 rounded-full uppercase tracking-wider font-semibold">
-                    Mirada sistémica
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-2xl text-earth mb-2.5 leading-snug group-hover:text-bloom transition-colors">
-                  Quiero mirar mi árbol familiar
-                </h3>
-
-                <p className="text-xs sm:text-sm text-earth/65 leading-relaxed mb-6">
-                  Sentís que repetís historias o bloqueos del clan. Buscás ordenar tu lugar en el sistema y desatar lealtades familiares inconscientes.
-                </p>
-              </div>
-
-              <div className="pt-5 border-t border-earth/10 flex items-center justify-between mt-auto">
-                <span className="text-[11px] font-semibold tracking-wide uppercase text-bloom group-hover:underline">
-                  Constelaciones Familiares
-                </span>
-                <div className="size-7 rounded-full bg-bloom/10 text-bloom group-hover:bg-bloom group-hover:text-white grid place-items-center transition-all duration-300 shrink-0 ml-2">
-                  <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <div>
+                  <h3 className="font-serif text-sm sm:text-base text-earth font-semibold mb-0.5 sm:mb-1">30 min exclusivos</h3>
+                  <p className="text-xs text-earth/65 leading-relaxed">
+                    Tiempo dedicado 1 a 1 para escuchar tu historia y poner palabras a lo que pide ser visto.
+                  </p>
                 </div>
               </div>
-            </Link>
 
-            {/* Opción 3: Sesión Súper Power */}
-            <Link
-              to="/sesiones/$slug"
-              params={{ slug: "super-power" }}
-              className="group cursor-pointer bg-cream/95 backdrop-blur-sm border border-earth/10 hover:border-rose/50 rounded-3xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 shadow-soft hover:shadow-lift relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-28 h-28 bg-rose/5 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-700" />
-
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <div className="size-11 rounded-2xl bg-rose/15 text-rose grid place-items-center group-hover:scale-110 transition-transform duration-500 shadow-sm">
-                    <Zap className="size-5" />
-                  </div>
-                  <span className="font-serif italic text-3xl text-earth/20 group-hover:text-rose/40 transition-colors">
-                    03
-                  </span>
+              <div className="bg-cream/90 backdrop-blur-sm border border-earth/10 rounded-2xl p-3.5 sm:p-4 shadow-soft flex sm:flex-col items-start gap-3 sm:gap-2">
+                <div className="size-9 rounded-xl bg-rose/15 text-rose grid place-items-center shrink-0 sm:mb-2">
+                  <Compass className="size-4" />
                 </div>
-
-                <div className="mb-2.5">
-                  <span className="eyebrow text-[10px] bg-rose/15 text-rose px-2.5 py-0.5 rounded-full uppercase tracking-wider font-semibold">
-                    Inmersión intensiva
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-2xl text-earth mb-2.5 leading-snug group-hover:text-rose transition-colors">
-                  Quiero decodificar un síntoma
-                </h3>
-
-                <p className="text-xs sm:text-sm text-earth/65 leading-relaxed mb-6">
-                  Tenés un síntoma físico, molestia o crisis puntual. Buscás ir directo a la raíz biológica en un encuentro de 120 minutos intensivos.
-                </p>
-              </div>
-
-              <div className="pt-5 border-t border-earth/10 flex items-center justify-between mt-auto">
-                <span className="text-[11px] font-semibold tracking-wide uppercase text-rose group-hover:underline">
-                  Sesión Súper Power
-                </span>
-                <div className="size-7 rounded-full bg-rose/10 text-rose group-hover:bg-rose group-hover:text-white grid place-items-center transition-all duration-300 shrink-0 ml-2">
-                  <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <div>
+                  <h3 className="font-serif text-sm sm:text-base text-earth font-semibold mb-0.5 sm:mb-1">Hoja de ruta</h3>
+                  <p className="text-xs text-earth/65 leading-relaxed">
+                    Te llevás una orientación consciente sobre el camino más adecuado para tu momento.
+                  </p>
                 </div>
               </div>
-            </Link>
+            </div>
 
-            {/* Opción 4: Quiero un proceso profundo */}
-            <a
-              href="#programas"
-              className="group cursor-pointer bg-cream/95 backdrop-blur-sm border border-earth/10 hover:border-earth/40 rounded-3xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 shadow-soft hover:shadow-lift relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-28 h-28 bg-earth/5 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-700" />
+            {/* Botones de acción */}
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+              <a
+                href={exploradoraWaUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 bg-earth text-sand px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-medium tracking-wide hover:bg-earth/90 transition-all duration-300 shadow-soft hover:shadow-lift active:scale-95 group text-center"
+              >
+                <MessageCircle className="size-4 group-hover:scale-110 transition-transform" />
+                <span>Reservar Sesión Exploradora</span>
+                <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform ml-1" />
+              </a>
 
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <div className="size-11 rounded-2xl bg-earth/10 text-earth grid place-items-center group-hover:scale-110 transition-transform duration-500 shadow-sm">
-                    <Sparkles className="size-5" />
-                  </div>
-                  <span className="font-serif italic text-3xl text-earth/20 group-hover:text-earth/40 transition-colors">
-                    04
-                  </span>
-                </div>
-
-                <div className="mb-2.5">
-                  <span className="eyebrow text-[10px] bg-earth/10 text-earth px-2.5 py-0.5 rounded-full uppercase tracking-wider font-semibold">
-                    Acompañamiento sostenido
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-2xl text-earth mb-2.5 leading-snug group-hover:text-earth transition-colors">
-                  Quiero un proceso profundo
-                </h3>
-
-                <p className="text-xs sm:text-sm text-earth/65 leading-relaxed mb-6">
-                  Deseás un acompañamiento sostenido en el tiempo (4 a 12 encuentros) para reordenar tu historia familiar y anclar cambios duraderos.
-                </p>
-              </div>
-
-              <div className="pt-5 border-t border-earth/10 flex items-center justify-between mt-auto">
-                <span className="text-[11px] font-semibold tracking-wide uppercase text-earth/80 group-hover:underline">
-                  Conocé mis programas
-                </span>
-                <div className="size-7 rounded-full bg-earth/10 text-earth group-hover:bg-earth group-hover:text-sand grid place-items-center transition-all duration-300 shrink-0 ml-2">
-                  <ArrowDown className="size-3.5 group-hover:translate-y-0.5 transition-transform" />
-                </div>
-              </div>
-            </a>
+              <Link
+                to="/sesiones/$slug"
+                params={{ slug: "exploradora" }}
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-full text-xs font-semibold uppercase tracking-wider text-earth/80 hover:text-earth border border-earth/20 bg-cream/70 hover:bg-cream transition-all duration-300 shadow-soft text-center"
+              >
+                <span>Ver detalles completos</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SESIONES PUNTUALES */}
-      <section id="sesiones" className="py-24 px-6 bg-beige/40 border-y border-earth/5">
-        <div className="max-w-screen-xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="eyebrow text-rose">{sessionsData.sectionEyebrow}</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
-              {renderTitle(sessionsData.sectionTitle)}
-            </h2>
-            <p className="text-earth/70 text-pretty whitespace-pre-line">
-              {sessionsData.sectionDescription}
-            </p>
-          </div>
+      {/* SECCIÓN DESTACADA: CONSTELACIONES FAMILIARES */}
+      <section id="sesiones" className="py-14 sm:py-20 lg:py-24 px-4 sm:px-6 relative overflow-hidden bg-beige/40 border-t border-earth/5">
+        {/* Fondo sutil con resplandor orgánico e imagen familia como tatuaje / marca de agua (a la derecha en móvil, a la izquierda en escritorio) */}
+        <div aria-hidden className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          <div className="absolute top-1/2 right-0 sm:right-auto sm:left-1/3 translate-x-1/4 sm:-translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[700px] h-[350px] sm:h-[500px] bg-gradient-to-tr from-bloom/15 via-peach/10 to-sage/10 blur-3xl rounded-full opacity-60" />
+          <img
+            src={familiaImg}
+            alt=""
+            className="absolute right-0 sm:right-auto left-auto sm:left-16 md:left-32 lg:left-40 xl:left-48 top-16 sm:top-1/2 sm:-translate-y-1/2 w-48 sm:w-80 md:w-96 lg:w-[420px] max-h-[70%] sm:max-h-[85%] object-contain select-none pointer-events-none opacity-20 sm:opacity-60 lg:opacity-85 transition-opacity"
+          />
+        </div>
 
-          {/* Indicador móvil para deslizar */}
-          <div className="lg:hidden flex items-center justify-center -mt-10 mb-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-rose drop-shadow-[0_0_8px_rgba(212,163,158,0.95)] drop-shadow-[0_0_16px_rgba(212,163,158,0.6)] animate-pulse">
-              <Sparkles className="size-3.5 text-rose" />
-              <span>Deslizá las tarjetas para ver más</span>
-              <ArrowRight className="size-3.5 text-rose" />
-            </span>
-          </div>
-
-          <Carousel
-            opts={{ align: "start", loop: false }}
-            className="w-full"
-          >
-            <CarouselContent className="-ml-6 items-stretch">
-              {sessionsData.cards.map((card, idx) => {
-                // Select icon
-                const Icon = card.icon === "compass" ? Compass 
-                           : card.icon === "zap" ? Zap 
-                           : card.icon === "tree" ? TreeDeciduous
-                           : card.icon === "star" ? Sparkles 
-                           : Heart;
-                
-                // Alternate colors
-                const isAccent = idx % 2 === 1; 
-                const accentColor = isAccent ? "text-bloom" : "text-sage";
-                const accentBg = isAccent ? "bg-peach/40" : "bg-mint/30";
-                const priceColor = isAccent ? "text-bloom" : "text-earth";
-
-                // Slug de la sesión para vincular a la página de detalle
-                const titleLower = card.title.toLowerCase();
-                const sessionSlug = card.slug || (
-                  titleLower.includes("explora") ? "exploradora" :
-                  titleLower.includes("constela") ? "constelaciones" :
-                  "super-power"
-                );
-
-                // Mensaje personalizado de WhatsApp según la sesión
-                let waMessage = `Hola Lorena, quiero reservar una sesión de ${card.title}.`;
-                if (titleLower.includes("explorador")) {
-                  waMessage = "Hola Lorena, quiero reservar una Sesión Exploradora de 30 minutos.";
-                } else if (titleLower.includes("constelaci")) {
-                  waMessage = "Hola Lorena, quiero reservar una sesión individual de Constelaciones familiares.";
-                } else if (titleLower.includes("power")) {
-                  waMessage = "Hola Lorena, quiero reservar la Sesión Súper Power de 120 minutos.";
-                }
-                const cardWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
-
-                return (
-                  <CarouselItem
-                    key={card.id}
-                    className="pl-6 basis-full sm:basis-1/2 lg:basis-1/3 h-auto"
-                  >
-                    <article 
-                      className="h-full bg-cream ring-1 ring-earth/5 rounded-3xl p-8 flex flex-col relative overflow-hidden shadow-soft"
-                    >
-                      {card.isPopular && (
-                        <span className={`absolute top-6 right-6 eyebrow ${accentColor} bg-bloom/10 px-3 py-1 rounded-full`}>
-                          Más elegida
-                        </span>
-                      )}
-                      
-                      <div className={`size-12 ${accentBg} rounded-full grid place-items-center mb-6`}>
-                        <Icon className={`size-5 ${accentColor}`} />
-                      </div>
-                      <span className="eyebrow text-earth/50 mb-2">{card.eyebrow}</span>
-                      <h3 className="font-serif text-2xl mb-3">{card.title}</h3>
-                      <p className="text-sm text-earth/65 leading-relaxed mb-6">
-                        {card.description}
-                      </p>
-                      <ul className="space-y-2 text-sm text-earth/70 mb-8">
-                        <li className="flex gap-2 items-center">
-                          <Clock className={`size-4 ${accentColor}`} /> {card.duration}
-                        </li>
-                        <li className="flex gap-2 items-center">
-                          <Check className={`size-4 ${accentColor}`} /> {card.detail}
-                        </li>
-                      </ul>
-                      
-                      <div className="mt-auto pt-6 border-t border-earth/10">
-                        <div className="flex items-baseline justify-between mb-4">
-                          <div>
-                            {card.hasPromo && (
-                              <div className="flex items-center gap-2 mb-1">
-                                <p className="font-serif text-xl text-earth/40 line-through">{card.oldPrice}</p>
-                                <span className={`eyebrow text-[10px] ${accentColor} bg-bloom/10 px-2 py-0.5 rounded-full`}>
-                                  solo por hoy
-                                </span>
-                              </div>
-                            )}
-                            <p className={`font-serif text-3xl ${priceColor}`}>{card.price}</p>
-                            <p className="text-xs text-earth/50">Encuentro único</p>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2.5 pt-1">
-                          <Link
-                            to="/sesiones/$slug"
-                            params={{ slug: sessionSlug }}
-                            className="inline-flex items-center justify-center gap-1 border border-earth/20 bg-sand/35 hover:bg-cream hover:border-earth/40 text-earth px-3 py-2.5 rounded-full text-xs font-medium transition-colors text-center"
-                          >
-                            Ver detalles
-                          </Link>
-                          <a
-                            href={cardWhatsAppUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center justify-center gap-1.5 bg-earth text-sand hover:bg-earth/90 px-3 py-2.5 rounded-full text-xs font-medium transition-colors shadow-soft text-center"
-                          >
-                            Reservar <ArrowRight className="size-3" />
-                          </a>
-                        </div>
-                      </div>
-                    </article>
-                  </CarouselItem>
-                );
-              })}
-            </CarouselContent>
-
-            {sessionsData.cards.length > 1 && (
-              <div className={`flex items-center justify-center gap-6 mt-12 ${sessionsData.cards.length <= 3 ? "lg:hidden" : ""}`}>
-                <CarouselPrevious className="static translate-y-0 size-12 md:size-14 border-earth/20 bg-cream hover:bg-white text-earth hover:text-rose transition-colors shadow-soft cursor-pointer" />
-                <CarouselNext className="static translate-y-0 size-12 md:size-14 border-earth/20 bg-cream hover:bg-white text-earth hover:text-rose transition-colors shadow-soft cursor-pointer" />
+        <div className="max-w-screen-xl mx-auto relative z-10">
+          <div className="max-w-3xl ml-auto space-y-6 sm:space-y-8 animate-fade">
+            {/* Badges superiores */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-bloom/15 text-bloom text-[11px] sm:text-xs font-semibold uppercase tracking-wider">
+                <TreeDeciduous className="size-3 sm:size-3.5 shrink-0" />
+                <span>Mirada sistémica · Tu Árbol Genealógico</span>
               </div>
-            )}
-          </Carousel>
+              <span className="text-[11px] sm:text-xs font-semibold text-earth/70 bg-cream/90 border border-earth/10 px-2.5 sm:px-3 py-1 rounded-full shadow-xs">
+                {constelacionesDuration} · {constelacionesPrice}
+              </span>
+            </div>
 
-          {/* Enlace hacia programas */}
-          <div className="mt-12 text-center">
-            <p className="text-sm sm:text-base text-earth/70">
-              ¿Buscás un proceso más profundo?{" "}
+            {/* Título de impacto Garamond */}
+            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-earth leading-[1.14] sm:leading-[1.08] text-balance">
+              Constelaciones Familiares{" "}
+              <span className="italic text-bloom block sm:inline">Sanar la raíz para liberar tu presente.</span>
+            </h2>
+
+            {/* Párrafos de copywriting curado */}
+            <div className="space-y-3 sm:space-y-4 text-earth/75 text-sm sm:text-base md:text-lg leading-relaxed font-light text-pretty">
+              <p>
+                Nadie camina solo en la vida: somos la continuidad de un sistema familiar con sus amores, sus duelos no resueltos, sus exclusiones y sus secretos.
+              </p>
+              <p>
+                En esta sesión individual de <strong className="font-medium text-earth">Constelaciones Familiares</strong>, configuramos tu árbol con elementos simbólicos para mirar con infinito respeto lo que fue, devolver con amor lo que no te pertenece y recuperar la fuerza de tu propio lugar en la vida.
+              </p>
+            </div>
+
+            {/* 3 micro-pilares diferenciadores adaptados a móvil (fila compacta en móvil, columnas en tablet/desktop) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1 sm:pt-2">
+              <div className="bg-cream/90 backdrop-blur-sm border border-earth/10 rounded-2xl p-3.5 sm:p-4 shadow-soft flex sm:flex-col items-start gap-3 sm:gap-2">
+                <div className="size-9 rounded-xl bg-sage/15 text-sage grid place-items-center shrink-0 sm:mb-2">
+                  <TreeDeciduous className="size-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-sm sm:text-base text-earth font-semibold mb-0.5 sm:mb-1">Desatar lealtades</h3>
+                  <p className="text-xs text-earth/65 leading-relaxed">
+                    Reconocé y soltá con amor mandatos, culpas y destinos ajenos que repetías por lealtad inconsciente.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-cream/90 backdrop-blur-sm border border-earth/10 rounded-2xl p-3.5 sm:p-4 shadow-soft flex sm:flex-col items-start gap-3 sm:gap-2">
+                <div className="size-9 rounded-xl bg-bloom/15 text-bloom grid place-items-center shrink-0 sm:mb-2">
+                  <Heart className="size-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-sm sm:text-base text-earth font-semibold mb-0.5 sm:mb-1">Orden en los vínculos</h3>
+                  <p className="text-xs text-earth/65 leading-relaxed">
+                    Restablecemos el orden en tu clan para que cada integrante ocupe su lugar y cese el conflicto interno.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-cream/90 backdrop-blur-sm border border-earth/10 rounded-2xl p-3.5 sm:p-4 shadow-soft flex sm:flex-col items-start gap-3 sm:gap-2">
+                <div className="size-9 rounded-xl bg-rose/15 text-rose grid place-items-center shrink-0 sm:mb-2">
+                  <Sparkles className="size-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-sm sm:text-base text-earth font-semibold mb-0.5 sm:mb-1">Alivio y fuerza</h3>
+                  <p className="text-xs text-earth/65 leading-relaxed">
+                    Te llevás frases sanadoras, alivio corporal y la bendición de tu linaje para caminar tu propia vida.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Botones de acción */}
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               <a
-                href="#programas"
-                className="font-medium text-rose hover:text-rose/80 border-b border-rose/40 pb-0.5 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                href={constelacionesWaUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 bg-earth text-sand px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-medium tracking-wide hover:bg-earth/90 transition-all duration-300 shadow-soft hover:shadow-lift active:scale-95 group text-center"
               >
-                Conocé mis programas <ArrowRight className="size-3.5" />
+                <MessageCircle className="size-4 group-hover:scale-110 transition-transform" />
+                <span>Reservar Constelaciones Familiares</span>
+                <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform ml-1" />
               </a>
-            </p>
+
+              <Link
+                to="/sesiones/$slug"
+                params={{ slug: "constelaciones" }}
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-full text-xs font-semibold uppercase tracking-wider text-earth/80 hover:text-earth border border-earth/20 bg-cream/70 hover:bg-cream transition-all duration-300 shadow-soft text-center"
+              >
+                <span>Ver detalles completos</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+
+            {/* Enlace hacia programas */}
+            <div className="pt-2 text-left">
+              <p className="text-xs sm:text-sm text-earth/70">
+                ¿Buscás un proceso de transformación más profundo y sostenido?{" "}
+                <a
+                  href="#programas"
+                  className="font-medium text-rose hover:text-rose/80 border-b border-rose/40 pb-0.5 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  Conocé los programas <ArrowRight className="size-3.5" />
+                </a>
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* SERVICIOS / PROGRAMAS */}
-      <section id="programas" className="py-24 px-6 bg-earth text-sand">
+      <section id="programas" className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 bg-earth text-sand">
         <div className="max-w-screen-xl mx-auto">
-          <div className="mb-16 max-w-2xl">
+          <div className="mb-6 sm:mb-10 md:mb-16 max-w-2xl">
             <span className="eyebrow text-rose">Programas</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">Conocé mis programas</h2>
-            <p className="text-sand/70 text-base max-w-xl">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl mt-2 sm:mt-3 mb-2 sm:mb-4 text-balance">
+              Conocé mis programas
+            </h2>
+            <p className="text-sand/70 text-xs sm:text-sm md:text-base max-w-xl">
               Procesos diseñados para tu evolución personal con un enfoque
               integral, humano y profesional.
             </p>
           </div>
 
           {/* Indicador móvil para deslizar */}
-          <div className="lg:hidden flex items-center justify-center -mt-10 mb-6">
+          <div className="lg:hidden flex items-center justify-start sm:justify-center mb-4 sm:mb-6">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-rose drop-shadow-[0_0_8px_rgba(212,163,158,0.95)] drop-shadow-[0_0_16px_rgba(212,163,158,0.6)] animate-pulse">
               <Sparkles className="size-3.5 text-rose" />
               <span>Deslizá para ver más programas</span>
@@ -898,11 +765,11 @@ function Index() {
             opts={{ align: "start", loop: false }}
             className="w-full"
           >
-            <CarouselContent className="-ml-6 items-stretch">
+            <CarouselContent className="-ml-4 sm:-ml-6 items-stretch">
               {programasList.map((p) => (
                 <CarouselItem
                   key={p.title}
-                  className="pl-6 basis-full sm:basis-1/2 lg:basis-1/3 h-auto"
+                  className="pl-4 sm:pl-6 basis-full sm:basis-1/2 lg:basis-1/3 h-auto"
                 >
                   <ProgramCard
                     img={p.img}
@@ -920,9 +787,9 @@ function Index() {
             </CarouselContent>
 
             {programasList.length > 1 && (
-              <div className={`flex items-center justify-center gap-6 mt-12 ${programasList.length <= 3 ? "lg:hidden" : ""}`}>
-                <CarouselPrevious className="static translate-y-0 size-12 md:size-14 border-sand/20 bg-sand/10 hover:bg-sand hover:text-earth text-sand transition-all shadow-soft cursor-pointer" />
-                <CarouselNext className="static translate-y-0 size-12 md:size-14 border-sand/20 bg-sand/10 hover:bg-sand hover:text-earth text-sand transition-all shadow-soft cursor-pointer" />
+              <div className={`flex items-center justify-center gap-4 sm:gap-6 mt-6 sm:mt-10 md:mt-12 ${programasList.length <= 3 ? "lg:hidden" : ""}`}>
+                <CarouselPrevious className="static translate-y-0 size-10 sm:size-12 md:size-14 border-sand/20 bg-sand/10 hover:bg-sand hover:text-earth text-sand transition-all shadow-soft cursor-pointer" />
+                <CarouselNext className="static translate-y-0 size-10 sm:size-12 md:size-14 border-sand/20 bg-sand/10 hover:bg-sand hover:text-earth text-sand transition-all shadow-soft cursor-pointer" />
               </div>
             )}
           </Carousel>
@@ -930,20 +797,31 @@ function Index() {
       </section>
 
       {/* BENEFICIOS */}
-      <section className="py-24 px-6">
+      <section className="py-12 sm:py-16 md:py-24 px-4 sm:px-6">
         <div className="max-w-screen-xl mx-auto">
-          <div className="text-center mb-16">
-            <span className="eyebrow text-sage">Beneficios</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 text-balance">Lo que vas a vivir</h2>
+          <div className="text-center mb-8 sm:mb-12 md:mb-16">
+            <span className="eyebrow text-sage text-[10px] sm:text-xs">Beneficios</span>
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl mt-2 sm:mt-3 text-balance">
+              Lo que vas a vivir
+            </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {beneficios.map((b) => (
-              <div key={b.title} className="bg-cream ring-1 ring-earth/5 rounded-3xl p-8 hover:shadow-soft transition-shadow duration-500">
-                <div className="size-10 bg-sage/15 rounded-full grid place-items-center mb-5">
+              <div
+                key={b.title}
+                className="bg-cream ring-1 ring-earth/5 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 hover:shadow-soft transition-all duration-300 flex sm:flex-col items-start gap-3.5 sm:gap-0"
+              >
+                <div className="size-9 sm:size-10 bg-sage/15 rounded-xl sm:rounded-full grid place-items-center shrink-0 mt-0.5 sm:mt-0 sm:mb-5">
                   <b.icon className="size-4 text-sage" />
                 </div>
-                <h3 className="font-serif text-xl italic mb-2">{b.title}</h3>
-                <p className="text-sm text-earth/60 leading-relaxed">{b.text}</p>
+                <div className="flex-1">
+                  <h3 className="font-serif text-lg sm:text-xl italic mb-1 sm:mb-2 text-earth leading-snug">
+                    {b.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-earth/60 leading-relaxed">
+                    {b.text}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -957,120 +835,14 @@ function Index() {
         </p>
       </section>
 
-      {/* RECURSOS GRATUITOS */}
-      <section
-        id="recursos"
-        className="py-24 px-6 relative overflow-hidden"
-        style={{
-          background:
-            "radial-gradient(80% 60% at 0% 0%, color-mix(in oklab, var(--mint) 25%, transparent) 0%, transparent 60%), radial-gradient(80% 60% at 100% 100%, color-mix(in oklab, var(--peach) 30%, transparent) 0%, transparent 60%), var(--sand)",
-        }}
-      >
-        <div className="max-w-screen-xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="eyebrow text-sage">Regalos para vos</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
-              Recursos <span className="italic text-bloom">gratuitos</span> para empezar
-            </h2>
-            <p className="text-earth/70 text-pretty">
-              Descargá estas prácticas y guías que preparé con amor. Son tu primer paso
-              para escuchar tu cuerpo, ordenar tu historia y abrirte a algo nuevo.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {heroData.resources.map((r, index) => {
-              const accent = index % 3 === 0 ? "sage" : index % 3 === 1 ? "rose" : "bloom";
-              const accentBg = accent === "sage" ? "bg-sage/15 text-sage"
-                : accent === "rose" ? "bg-rose/15 text-rose"
-                : "bg-bloom/15 text-bloom";
-                
-              const catLower = r.category.toLowerCase();
-              const Icon = catLower.includes("meditaci") ? Headphones : catLower.includes("gu") ? TreeDeciduous : FileText;
-
-              return (
-                <a
-                  key={r.id}
-                  href={r.fileUrl}
-                  download
-                  className="group flex flex-col bg-cream ring-1 ring-earth/5 rounded-3xl p-8 hover:shadow-lift hover:-translate-y-1 transition-all duration-500"
-                >
-                  <div className={`size-12 rounded-full grid place-items-center mb-6 ${accentBg}`}>
-                    <Icon className="size-5" />
-                  </div>
-                  <span className="eyebrow text-earth/50 mb-2">{r.category}</span>
-                  <h3 className="font-serif text-2xl mb-3 leading-tight">{r.title}</h3>
-                  <p className="text-sm text-earth/65 leading-relaxed mb-6 flex-1">{r.description}</p>
-                  <span className="inline-flex items-center gap-2 text-sm font-medium text-earth border-t border-earth/10 pt-4 mt-auto">
-                    <Download className="size-4" />
-                    Descargar PDF
-                    <ArrowRight className="size-4 ml-auto transition-transform group-hover:translate-x-1" />
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-
-          <p className="text-center text-xs text-earth/50 mt-10 flex items-center justify-center gap-2">
-            <FileText className="size-3" />
-            Descarga inmediata · Sin registro · 100% gratis
-          </p>
-        </div>
-      </section>
 
       {/* TESTIMONIOS */}
       <TestimoniosCarrusel />
 
-      {/* FAQ */}
-      <section className="py-24 px-6 bg-beige/40 border-y border-earth/5">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="eyebrow text-sage">Preguntas frecuentes</span>
-            <h2 className="font-serif text-4xl md:text-5xl mt-4 text-balance">Sacate las dudas</h2>
-          </div>
-          <div className="bg-cream ring-1 ring-earth/5 rounded-3xl p-6 md:p-10 space-y-2">
-            <details className="group">
-              <summary className="flex items-center justify-between py-4 text-sm font-medium cursor-pointer list-none border-b border-earth/5">
-                <span className="font-medium text-earth">¿Funciona la sesión online?</span>
-                <span className="transition-transform group-open:rotate-180 text-xs">▼</span>
-              </summary>
-              <p className="text-sm text-earth/70 leading-relaxed py-4">Sí. El acompañamiento online es tan profundo y efectivo como el presencial. Muchas personas eligen esta modalidad por comodidad, distancia o disponibilidad de tiempo. Lo importante es la conexión que creamos juntas, y eso no depende del formato.</p>
-            </details>
-            <details className="group">
-              <summary className="flex items-center justify-between py-4 text-sm font-medium cursor-pointer list-none border-b border-earth/5">
-                <span className="font-medium text-earth">¿En cuánto tiempo veo resultados?</span>
-                <span className="transition-transform group-open:rotate-180 text-xs">▼</span>
-              </summary>
-              <p className="text-sm text-earth/70 leading-relaxed py-4">Cada proceso es único. Muchas personas sienten un cambio desde la primera sesión: mayor claridad, alivio o una nueva comprensión de lo que les pasa. Los programas de acompañamiento permiten anclar esos cambios para que se sostengan en el tiempo.</p>
-            </details>
-            <details className="group">
-              <summary className="flex items-center justify-between py-4 text-sm font-medium cursor-pointer list-none border-b border-earth/5">
-                <span className="font-medium text-earth">¿Qué pasa si no puedo seguir con el programa?</span>
-                <span className="transition-transform group-open:rotate-180 text-xs">▼</span>
-              </summary>
-              <p className="text-sm text-earth/70 leading-relaxed py-4">Podemos conversarlo. Si sentís que no es el momento, podemos ajustar la frecuencia o pausar el proceso. También está la opción de una sesión puntual para sentir si este camino es para vos, sin compromiso de largo plazo.</p>
-            </details>
-            <details className="group">
-              <summary className="flex items-center justify-between py-4 text-sm font-medium cursor-pointer list-none border-b border-earth/5">
-                <span className="font-medium text-earth">¿Cuál es la diferencia entre una sesión puntual y un programa?</span>
-                <span className="transition-transform group-open:rotate-180 text-xs">▼</span>
-              </summary>
-              <p className="text-sm text-earth/70 leading-relaxed py-4">Una sesión puntual es un encuentro único donde abrimos conversación sobre un síntoma o situación específica. Los programas (Desde la Raíz y Mujer Re-Nace) son caminos sostenidos donde cada sesión construye sobre la anterior, con acompañamiento entre encuentros y prácticas para integrar lo trabajado.</p>
-            </details>
-            <details className="group">
-              <summary className="flex items-center justify-between py-4 text-sm font-medium cursor-pointer list-none">
-                <span className="font-medium text-earth">¿Cómo sé si este proceso es para mí?</span>
-                <span className="transition-transform group-open:rotate-180 text-xs">▼</span>
-              </summary>
-              <p className="text-sm text-earth/70 leading-relaxed py-4">Si sentís que hay algo en tu cuerpo, tus relaciones o tu historia que te pide ser mirado con amor y sin juicio, este espacio es para vos. La Sesión Exploradora de 30 minutos es una puerta perfecta para sentir si resuena con mi forma de acompañar.</p>
-            </details>
-          </div>
-        </div>
-      </section>
 
       {/* CTA FINAL */}
-      <section className="py-24 px-6">
-        <div className="max-w-screen-md mx-auto text-center bg-earth text-sand rounded-[2.5rem] px-8 py-16 md:py-20">
+      <section className="py-24 px-6 bg-beige/60 border-t border-earth/10">
+        <div className="max-w-screen-md mx-auto text-center bg-earth text-sand rounded-[2.5rem] px-8 py-16 md:py-20 shadow-lift">
           <span className="eyebrow text-rose">Próximo paso</span>
           <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-6 text-balance">
             ¿Comenzamos tu proceso?
@@ -1126,27 +898,27 @@ function ProgramCard({
 }) {
   const accentColor = "text-rose border-rose/40 hover:text-rose/80";
   return (
-    <article className="group flex flex-col h-full gap-6">
-      <div className="overflow-hidden rounded-3xl ring-1 ring-sand/10">
+    <article className="group flex flex-col h-full gap-3.5 sm:gap-5 md:gap-6">
+      <div className="overflow-hidden rounded-2xl sm:rounded-3xl ring-1 ring-sand/10">
         <img
           src={img}
           alt={alt}
           loading="lazy"
           width={1024}
           height={768}
-          className="w-full aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105"
+          className="w-full aspect-[16/10] sm:aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105"
         />
       </div>
       <div className="flex flex-col flex-1">
-        <span className="eyebrow text-sand/50">{eyebrow}</span>
-        <h3 className="font-serif text-3xl mt-3 mb-3">{title}</h3>
-        <p className="text-sm text-sand/70 mb-6 max-w-md">{text}</p>
-        <div className="mt-auto flex flex-col gap-1 mb-6 pb-6 border-b border-sand/15 max-w-md">
-          <p className="eyebrow text-sand/40">{priceLabel}</p>
-          <p className="text-xs text-sand/50">{note}</p>
+        <span className="eyebrow text-sand/50 text-[10px] sm:text-xs tracking-wider block mb-1">{eyebrow}</span>
+        <h3 className="font-serif text-2xl sm:text-3xl mt-1 sm:mt-2 mb-2 sm:mb-3 leading-snug">{title}</h3>
+        <p className="text-xs sm:text-sm text-sand/70 mb-3.5 sm:mb-5 max-w-md leading-relaxed">{text}</p>
+        <div className="mt-auto flex flex-col gap-0.5 sm:gap-1 mb-3.5 sm:mb-5 pb-3 sm:pb-5 border-b border-sand/15 max-w-md">
+          <p className="eyebrow text-sand/40 text-[10px] sm:text-xs uppercase tracking-wider">{priceLabel}</p>
+          <p className="text-[11px] sm:text-xs text-sand/50">{note}</p>
         </div>
-        <Link to={to} className={`inline-flex items-center gap-2 text-sm font-medium border-b pb-1 w-fit transition-colors ${accentColor}`}>
-          Ver detalles e inversión <ArrowRight className="size-4" />
+        <Link to={to} className={`inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium border-b pb-1 w-fit transition-colors active:scale-95 ${accentColor}`}>
+          Ver detalles e inversión <ArrowRight className="size-3.5 sm:size-4" />
         </Link>
       </div>
     </article>
@@ -1155,51 +927,51 @@ function ProgramCard({
 
 function TestimonioCard({ t, p }: { t: any, p: any }) {
   const [expanded, setExpanded] = useState(false);
-  const maxLength = 250;
+  const maxLength = 220;
   const isLong = t.quote.length > maxLength;
   
   return (
     <figure
-      className={`relative h-full flex flex-col ${p.bg} ring-1 ${p.ring} rounded-[2rem] p-8 md:p-14 shadow-soft`}
+      className={`relative h-full flex flex-col ${p.bg} ring-1 ${p.ring} rounded-2xl sm:rounded-3xl md:rounded-[2rem] p-5 sm:p-8 md:p-14 shadow-soft`}
     >
       <span
-        className={`font-serif text-[8rem] leading-none ${p.quote} absolute top-2 left-6 select-none opacity-40`}
+        className={`font-serif text-[5rem] sm:text-[7rem] md:text-[8rem] leading-none ${p.quote} absolute top-1 sm:top-2 left-3 sm:left-6 select-none opacity-30 sm:opacity-40 pointer-events-none`}
         aria-hidden
       >
         “
       </span>
       <div className="relative flex flex-col h-full flex-1">
-        <div className="mb-6">
+        <div className="mb-3 sm:mb-6">
           <span
-            className={`inline-block ${p.chip} eyebrow rounded-full px-3 py-1`}
+            className={`inline-block ${p.chip} eyebrow rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs`}
           >
             {t.proceso}
           </span>
         </div>
         
-        <h4 className="font-serif text-2xl md:text-3xl text-earth mb-6 italic">
+        <h4 className="font-serif text-xl sm:text-2xl md:text-3xl text-earth mb-3 sm:mb-6 italic leading-snug">
           {t.title}
         </h4>
         
-        <blockquote className="font-serif text-lg md:text-xl leading-relaxed text-earth/90 mb-8 flex-1">
+        <blockquote className="font-serif text-sm sm:text-base md:text-xl leading-relaxed text-earth/90 mb-5 sm:mb-8 flex-1">
           {expanded || !isLong ? t.quote : `${t.quote.substring(0, maxLength)}...`}
           {isLong && (
             <button 
               onClick={() => setExpanded(!expanded)} 
-              className="block mt-4 cursor-pointer text-sm font-sans font-medium text-earth hover:text-rose transition-colors underline underline-offset-4"
+              className="block mt-2 sm:mt-4 cursor-pointer text-xs sm:text-sm font-sans font-medium text-earth hover:text-rose transition-colors underline underline-offset-4"
             >
               {expanded ? "Leer menos" : "Leer más"}
             </button>
           )}
         </blockquote>
         
-        <figcaption className="flex items-center gap-3 mt-auto pt-6 border-t border-earth/10">
-          <div className="size-10 rounded-full bg-earth/10 grid place-items-center font-serif text-earth shrink-0">
+        <figcaption className="flex items-center gap-2.5 sm:gap-3 mt-auto pt-4 sm:pt-6 border-t border-earth/10">
+          <div className="size-8 sm:size-10 rounded-full bg-earth/10 grid place-items-center font-serif text-earth text-xs sm:text-sm shrink-0 font-medium">
             {t.name.charAt(0)}
           </div>
           <div>
-            <p className="font-medium text-earth text-sm">{t.name}</p>
-            <p className="eyebrow text-earth/50">{t.place}</p>
+            <p className="font-medium text-earth text-xs sm:text-sm">{t.name}</p>
+            <p className="eyebrow text-earth/50 text-[10px] sm:text-xs">{t.place}</p>
           </div>
         </figcaption>
       </div>
@@ -1211,7 +983,7 @@ function TestimoniosCarrusel() {
   const [api, setApi] = useState<CarouselApi>();
 
   return (
-    <section className="relative py-28 px-6 overflow-hidden">
+    <section className="relative py-12 sm:py-16 md:py-24 px-4 sm:px-6 overflow-hidden">
       {/* fondo cálido */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-rose/15 via-peach/10 to-sage/15" />
@@ -1221,12 +993,12 @@ function TestimoniosCarrusel() {
       </div>
 
       <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-14">
-          <span className="eyebrow text-rose">Experiencias reales</span>
-          <h2 className="font-serif text-4xl md:text-5xl mt-4 italic text-earth">
+        <div className="text-center mb-8 sm:mb-12 md:mb-14">
+          <span className="eyebrow text-rose text-[10px] sm:text-xs">Experiencias</span>
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl mt-2 sm:mt-3 italic text-earth text-balance">
             Voces que florecieron
           </h2>
-          <p className="text-sm text-earth/60 mt-4 max-w-xl mx-auto">
+          <p className="text-xs sm:text-sm text-earth/60 mt-2 sm:mt-3 max-w-xl mx-auto">
             Historias de quienes se animaron a mirar adentro y abrazar su proceso.
           </p>
         </div>
@@ -1240,16 +1012,16 @@ function TestimoniosCarrusel() {
             {testimonios.map((t, i) => {
               const p = paletteStyles[t.palette] ?? paletteStyles.rose;
               return (
-                <CarouselItem key={i} className="md:basis-4/5 lg:basis-3/4 h-auto">
+                <CarouselItem key={i} className="basis-full md:basis-4/5 lg:basis-3/4 h-auto">
                   <TestimonioCard t={t} p={p} />
                 </CarouselItem>
               );
             })}
           </CarouselContent>
 
-          <div className="flex items-center justify-center gap-6 mt-12">
-            <CarouselPrevious className="static translate-y-0 size-14 border-earth/20 bg-cream hover:bg-white text-earth hover:text-rose transition-colors shadow-soft" />
-            <CarouselNext className="static translate-y-0 size-14 border-earth/20 bg-cream hover:bg-white text-earth hover:text-rose transition-colors shadow-soft" />
+          <div className="flex items-center justify-center gap-4 sm:gap-6 mt-6 sm:mt-10 md:mt-12">
+            <CarouselPrevious className="static translate-y-0 size-10 sm:size-12 md:size-14 border-earth/20 bg-cream hover:bg-white text-earth hover:text-rose transition-colors shadow-soft cursor-pointer" />
+            <CarouselNext className="static translate-y-0 size-10 sm:size-12 md:size-14 border-earth/20 bg-cream hover:bg-white text-earth hover:text-rose transition-colors shadow-soft cursor-pointer" />
           </div>
         </Carousel>
       </div>

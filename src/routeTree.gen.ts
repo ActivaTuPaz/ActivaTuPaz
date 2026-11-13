@@ -16,6 +16,7 @@ import { Route as DesdeLaRaizRouteImport } from './routes/desde-la-raiz'
 import { Route as EntrevistaPreviaRouteImport } from './routes/entrevista-previa'
 import { Route as MentoriaMaestrasRouteImport } from './routes/mentoria-maestras'
 import { Route as MujerReNaceRouteImport } from './routes/mujer-re-nace'
+import { Route as RecursosRouteImport } from './routes/recursos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreMiRouteImport } from './routes/sobre-mi'
 import { Route as AdminProtectedRouteImport } from './routes/admin/_protected'
@@ -61,6 +62,11 @@ const MentoriaMaestrasRoute = MentoriaMaestrasRouteImport.update({
 const MujerReNaceRoute = MujerReNaceRouteImport.update({
   id: '/mujer-re-nace',
   path: '/mujer-re-nace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecursosRoute = RecursosRouteImport.update({
+  id: '/recursos',
+  path: '/recursos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/entrevista-previa': typeof EntrevistaPreviaRoute
   '/mentoria-maestras': typeof MentoriaMaestrasRoute
   '/mujer-re-nace': typeof MujerReNaceRoute
+  '/recursos': typeof RecursosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-mi': typeof SobreMiRoute
   '/admin': typeof AdminProtectedRouteWithChildren
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/entrevista-previa': typeof EntrevistaPreviaRoute
   '/mentoria-maestras': typeof MentoriaMaestrasRoute
   '/mujer-re-nace': typeof MujerReNaceRoute
+  '/recursos': typeof RecursosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-mi': typeof SobreMiRoute
   '/admin/login': typeof AdminLoginRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/entrevista-previa': typeof EntrevistaPreviaRoute
   '/mentoria-maestras': typeof MentoriaMaestrasRoute
   '/mujer-re-nace': typeof MujerReNaceRoute
+  '/recursos': typeof RecursosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre-mi': typeof SobreMiRoute
   '/admin/_protected': typeof AdminProtectedRouteWithChildren
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/entrevista-previa'
     | '/mentoria-maestras'
     | '/mujer-re-nace'
+    | '/recursos'
     | '/sitemap.xml'
     | '/sobre-mi'
     | '/admin'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/entrevista-previa'
     | '/mentoria-maestras'
     | '/mujer-re-nace'
+    | '/recursos'
     | '/sitemap.xml'
     | '/sobre-mi'
     | '/admin/login'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/entrevista-previa'
     | '/mentoria-maestras'
     | '/mujer-re-nace'
+    | '/recursos'
     | '/sitemap.xml'
     | '/sobre-mi'
     | '/admin/_protected'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   EntrevistaPreviaRoute: typeof EntrevistaPreviaRoute
   MentoriaMaestrasRoute: typeof MentoriaMaestrasRoute
   MujerReNaceRoute: typeof MujerReNaceRoute
+  RecursosRoute: typeof RecursosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreMiRoute: typeof SobreMiRoute
   AdminProtectedRoute: typeof AdminProtectedRouteWithChildren
@@ -308,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/mujer-re-nace'
       fullPath: '/mujer-re-nace'
       preLoaderRoute: typeof MujerReNaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recursos': {
+      id: '/recursos'
+      path: '/recursos'
+      fullPath: '/recursos'
+      preLoaderRoute: typeof RecursosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -418,6 +438,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrevistaPreviaRoute: EntrevistaPreviaRoute,
   MentoriaMaestrasRoute: MentoriaMaestrasRoute,
   MujerReNaceRoute: MujerReNaceRoute,
+  RecursosRoute: RecursosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreMiRoute: SobreMiRoute,
   AdminProtectedRoute: AdminProtectedRouteWithChildren,

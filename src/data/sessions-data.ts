@@ -125,7 +125,7 @@ export const SESSIONS_DETAIL: Record<string, SessionDetail> = {
       },
       {
         pregunta: "¿Puedo pasar después a una sesión profunda o a un programa?",
-        respuesta: "¡Sí, totalmente! Muchas personas inician con la Sesión Exploradora y luego eligen continuar con Constelaciones, Súper Power o uno de los programas de acompañamiento."
+        respuesta: "¡Sí, totalmente! Muchas personas inician con la Sesión Exploradora y luego eligen continuar con Constelaciones Familiares o uno de los programas de acompañamiento."
       },
       {
         pregunta: "¿Las sesiones online funcionan igual que las presenciales?",
@@ -234,119 +234,17 @@ export const SESSIONS_DETAIL: Record<string, SessionDetail> = {
     whatsappMessage: "Hola Lorena, quiero reservar una sesión individual de Constelaciones familiares.",
     shareTitle: "Constelaciones Familiares Individuales — Lorena Calcopietro",
     shareDescription: "Sesión individual de Constelaciones Familiares con Lorena Calcopietro: 90 minutos para ordenar tu árbol genealógico y desatar nudos sistémicos."
-  },
-
-  "super-power": {
-    id: "2",
-    slug: "super-power",
-    title: "Sesión Súper Power",
-    heroHighlight: "Súper Power",
-    eyebrow: "Inmersión intensiva 1 a 1 · 120 minutos",
-    badge: "Más elegida · Promo exclusiva",
-    tagline: "El encuentro más potente y transformador: 2 horas intensivas de biodecodificación emocional para desentrañar la raíz biológica de tu síntoma.",
-    image: lorenaReal,
-    imageAlt: "Lorena Calcopietro, terapeuta en biodecodificación y constelaciones familiares",
-    accent: "rose",
-    duration: "120 minutos",
-    durationMinutes: 120,
-    modality: "Online en todo el mundo o Presencial en La Plata",
-    price: "$99.999",
-    oldPrice: "$120.000",
-    hasPromo: true,
-    shortDesc: "Decodificá un síntoma específico. Entramos al origen biológico y transgeneracional de eso que tu cuerpo está expresando.",
-    fullDesc: [
-      "El cuerpo no se equivoca jamás: cada síntoma físico recurrente, dolor crónico o emoción desbordante es una respuesta biológica con sentido, nacida para protegerte ante un conflicto que viviste en soledad y sin resolver.",
-      "La Sesión Súper Power es un espacio intensivo y completo de 120 minutos ininterrumpidos. Tiempo suficiente para ir sin prisas a la raíz: rastreamos el evento desencadenante en tu historia, la memoria heredada de tu clan y desactivamos el programa biológico que sostenía el malestar.",
-      "Una experiencia diseñada para quienes buscan un antes y un después significativo en una sola cita terapéutica individual."
-    ],
-    phrasesQuote: "El síntoma no es tu enemigo. Es el mapa que te muestra exactamente dónde quedó atrapada tu herida.",
-    paraQuien: [
-      "Tenés un síntoma físico, molestia o diagnóstico médico recurrente y querés comprender qué mensaje biológico te está dando.",
-      "Atravesás una crisis aguda (separación, quiebre laboral, duelo) y necesitás contención profunda y claridad inmediata.",
-      "Querés una sesión profunda y completa de principio a fin, sin quedarte con la sensación de tiempo insuficiente.",
-      "Buscás combinar biodecodificación biológica + mirada sistémica + Registros Akáshicos en un solo encuentro de máxima potencia."
-    ],
-    beneficios: [
-      {
-        icon: "zap",
-        title: "Comprensión biológica exacta",
-        description: "Entender con precisión científica y emocional para qué apareció tu síntoma y qué conflicto vino a resolver."
-      },
-      {
-        icon: "sun",
-        title: "Desactivación del estrés biológico",
-        description: "Liberar la emoción visceral reprimida que mantiene al órgano o tejido en fase de reparación o sufrimiento."
-      },
-      {
-        icon: "sparkles",
-        title: "Salto de conciencia en un día",
-        description: "120 minutos dedicados a transformar radicalmente tu percepción, tu energía y tu vínculo con tu cuerpo."
-      }
-    ],
-    queIncluye: [
-      "120 minutos (2 horas completas) de sesión terapéutica intensiva 1 a 1",
-      "Decodificación bioemocional basada en las leyes biológicas de la salud",
-      "Rastreo del conflicto programante en tu biografía y origen transgeneracional",
-      "Protocolo guiado de reprogramación y corte de lealtades biológicas",
-      "Guía de ejercicios y recomendaciones concretas para acompañar la sanación",
-      "Seguimiento y soporte por WhatsApp durante los 7 días posteriores"
-    ],
-    pasos: [
-      {
-        numero: "01",
-        titulo: "La historia del síntoma",
-        descripcion: "Analizamos la cronología exacta: cuándo comenzó, cómo se manifiesta y qué vivías en ese momento."
-      },
-      {
-        numero: "02",
-        titulo: "El biosock o conflicto raíz",
-        descripcion: "Rastreamos el instante específico en que viviste un impacto emocional dramático y sin salida mental."
-      },
-      {
-        numero: "03",
-        titulo: "Desprogramación consciente",
-        descripcion: "Aportamos los recursos y la comprensión que tu biología necesitaba para desactivar el circuito de alerta."
-      },
-      {
-        numero: "04",
-        titulo: "Anclaje y nuevo camino",
-        descripcion: "Diseñamos un plan de coherencia emocional para que el cuerpo vuelva naturalmente a su estado de calma."
-      }
-    ],
-    faqs: [
-      {
-        pregunta: "¿La biodecodificación reemplaza mi tratamiento o consulta médica?",
-        respuesta: "No, de ninguna manera. La biodecodificación es un acompañamiento complementario y consciente que aborda el origen emocional del malestar. Nunca debés discontinuar tus controles ni prescripciones médicas."
-      },
-      {
-        pregunta: "¿Por qué la sesión dura 120 minutos?",
-        respuesta: "Dos horas completas permiten desplegar el método sin apuros: abrir tu historia, escuchar el síntoma, llegar al origen profundo, realizar la intervención bioemocional y cerrar con una sólida integración."
-      },
-      {
-        pregunta: "¿Qué tengo que preparar antes de conectarme?",
-        respuesta: "Te sugiero tener a mano diagnósticos médicos si los tenés, un vaso de agua, anotador y estar en un espacio totalmente privado y cómodo donde puedas expresarte con tranquilidad durante las 2 horas."
-      },
-      {
-        pregunta: "¿Se puede realizar online o presencial?",
-        respuesta: "Ambas modalidades. Presencialmente en consultorio en La Plata o de forma online por videollamada para cualquier lugar del mundo."
-      }
-    ],
-    whatsappMessage: "Hola Lorena, quiero reservar la Sesión Súper Power de 120 minutos.",
-    shareTitle: "Sesión Súper Power (120 min) — Lorena Calcopietro",
-    shareDescription: "Descubrí la Sesión Súper Power de Lorena Calcopietro: 2 horas intensivas de biodecodificación para ir a la raíz biológica de tu síntoma."
   }
 };
 
 export const SESSIONS_LIST: SessionDetail[] = [
   SESSIONS_DETAIL.exploradora,
-  SESSIONS_DETAIL.constelaciones,
-  SESSIONS_DETAIL["super-power"]
+  SESSIONS_DETAIL.constelaciones
 ];
 
 export function getSessionBySlug(slug: string): SessionDetail | undefined {
   const normalized = slug.toLowerCase().trim();
   if (normalized.includes("explora")) return SESSIONS_DETAIL.exploradora;
   if (normalized.includes("constela")) return SESSIONS_DETAIL.constelaciones;
-  if (normalized.includes("power") || normalized.includes("super")) return SESSIONS_DETAIL["super-power"];
   return SESSIONS_DETAIL[normalized];
 }

@@ -317,7 +317,7 @@ function EntrevistaPrevia() {
             >
               <option value="">No estoy segura aún</option>
               <option value="Sesión Exploradora">Sesión Exploradora (30 min)</option>
-              <option value="Sesión Súper Power">Sesión Súper Power (120 min)</option>
+              <option value="Constelaciones Familiares">Constelaciones Familiares (90 min)</option>
               <option value="Desde la Raíz">Programa Desde la Raíz</option>
               <option value="Mujer Re-Nace">Programa Mujer Re-Nace</option>
             </select>

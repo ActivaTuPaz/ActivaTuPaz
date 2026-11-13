@@ -13,12 +13,11 @@ const programLinks = [
 const sessionLinks = [
   { to: "/sesiones/$slug", params: { slug: "exploradora" }, label: "Sesión Exploradora" },
   { to: "/sesiones/$slug", params: { slug: "constelaciones" }, label: "Constelaciones Familiares" },
-  { to: "/sesiones/$slug", params: { slug: "super-power" }, label: "Sesión Súper Power" },
 ];
 
 const utilityLinks = [
   { to: "/entrevista-previa", label: "Entrevista" },
-  { to: "/", hash: "recursos", label: "Recursos" },
+  { to: "/recursos", label: "Recursos" },
 ];
 
 export function SiteHeader() {
