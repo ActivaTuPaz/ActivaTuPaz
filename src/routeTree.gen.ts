@@ -24,8 +24,11 @@ import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as SesionSlugRouteImport } from './routes/sesion.$slug'
 import { Route as SesionesSlugRouteImport } from './routes/sesiones.$slug'
 import { Route as AdminProtectedIndexRouteImport } from './routes/admin/_protected/index'
+import { Route as AdminProtectedContactoRouteImport } from './routes/admin/_protected/contacto'
 import { Route as AdminProtectedEntrevistasRouteImport } from './routes/admin/_protected/entrevistas'
+import { Route as AdminProtectedExperienciasRouteImport } from './routes/admin/_protected/experiencias'
 import { Route as AdminProtectedMetodologiaRouteImport } from './routes/admin/_protected/metodologia'
+import { Route as AdminProtectedPreguntasFrecuentesRouteImport } from './routes/admin/_protected/preguntas-frecuentes'
 import { Route as AdminProtectedProgramasRouteImport } from './routes/admin/_protected/programas'
 import { Route as AdminProtectedSesionesRouteImport } from './routes/admin/_protected/sesiones'
 
@@ -104,16 +107,33 @@ const AdminProtectedIndexRoute = AdminProtectedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminProtectedRoute,
 } as any)
+const AdminProtectedContactoRoute = AdminProtectedContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => AdminProtectedRoute,
+} as any)
 const AdminProtectedEntrevistasRoute =
   AdminProtectedEntrevistasRouteImport.update({
     id: '/entrevistas',
     path: '/entrevistas',
     getParentRoute: () => AdminProtectedRoute,
   } as any)
+const AdminProtectedExperienciasRoute =
+  AdminProtectedExperienciasRouteImport.update({
+    id: '/experiencias',
+    path: '/experiencias',
+    getParentRoute: () => AdminProtectedRoute,
+  } as any)
 const AdminProtectedMetodologiaRoute =
   AdminProtectedMetodologiaRouteImport.update({
     id: '/metodologia',
     path: '/metodologia',
+    getParentRoute: () => AdminProtectedRoute,
+  } as any)
+const AdminProtectedPreguntasFrecuentesRoute =
+  AdminProtectedPreguntasFrecuentesRouteImport.update({
+    id: '/preguntas-frecuentes',
+    path: '/preguntas-frecuentes',
     getParentRoute: () => AdminProtectedRoute,
   } as any)
 const AdminProtectedProgramasRoute = AdminProtectedProgramasRouteImport.update({
@@ -142,8 +162,11 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/sesion/$slug': typeof SesionSlugRoute
   '/sesiones/$slug': typeof SesionesSlugRoute
+  '/admin/contacto': typeof AdminProtectedContactoRoute
   '/admin/entrevistas': typeof AdminProtectedEntrevistasRoute
+  '/admin/experiencias': typeof AdminProtectedExperienciasRoute
   '/admin/metodologia': typeof AdminProtectedMetodologiaRoute
+  '/admin/preguntas-frecuentes': typeof AdminProtectedPreguntasFrecuentesRoute
   '/admin/programas': typeof AdminProtectedProgramasRoute
   '/admin/sesiones': typeof AdminProtectedSesionesRoute
   '/admin/': typeof AdminProtectedIndexRoute
@@ -162,8 +185,11 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/sesion/$slug': typeof SesionSlugRoute
   '/sesiones/$slug': typeof SesionesSlugRoute
+  '/admin/contacto': typeof AdminProtectedContactoRoute
   '/admin/entrevistas': typeof AdminProtectedEntrevistasRoute
+  '/admin/experiencias': typeof AdminProtectedExperienciasRoute
   '/admin/metodologia': typeof AdminProtectedMetodologiaRoute
+  '/admin/preguntas-frecuentes': typeof AdminProtectedPreguntasFrecuentesRoute
   '/admin/programas': typeof AdminProtectedProgramasRoute
   '/admin/sesiones': typeof AdminProtectedSesionesRoute
   '/admin': typeof AdminProtectedIndexRoute
@@ -184,8 +210,11 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/sesion/$slug': typeof SesionSlugRoute
   '/sesiones/$slug': typeof SesionesSlugRoute
+  '/admin/_protected/contacto': typeof AdminProtectedContactoRoute
   '/admin/_protected/entrevistas': typeof AdminProtectedEntrevistasRoute
+  '/admin/_protected/experiencias': typeof AdminProtectedExperienciasRoute
   '/admin/_protected/metodologia': typeof AdminProtectedMetodologiaRoute
+  '/admin/_protected/preguntas-frecuentes': typeof AdminProtectedPreguntasFrecuentesRoute
   '/admin/_protected/programas': typeof AdminProtectedProgramasRoute
   '/admin/_protected/sesiones': typeof AdminProtectedSesionesRoute
   '/admin/_protected/': typeof AdminProtectedIndexRoute
@@ -207,8 +236,11 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/sesion/$slug'
     | '/sesiones/$slug'
+    | '/admin/contacto'
     | '/admin/entrevistas'
+    | '/admin/experiencias'
     | '/admin/metodologia'
+    | '/admin/preguntas-frecuentes'
     | '/admin/programas'
     | '/admin/sesiones'
     | '/admin/'
@@ -227,8 +259,11 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/sesion/$slug'
     | '/sesiones/$slug'
+    | '/admin/contacto'
     | '/admin/entrevistas'
+    | '/admin/experiencias'
     | '/admin/metodologia'
+    | '/admin/preguntas-frecuentes'
     | '/admin/programas'
     | '/admin/sesiones'
     | '/admin'
@@ -248,8 +283,11 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/sesion/$slug'
     | '/sesiones/$slug'
+    | '/admin/_protected/contacto'
     | '/admin/_protected/entrevistas'
+    | '/admin/_protected/experiencias'
     | '/admin/_protected/metodologia'
+    | '/admin/_protected/preguntas-frecuentes'
     | '/admin/_protected/programas'
     | '/admin/_protected/sesiones'
     | '/admin/_protected/'
@@ -379,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProtectedIndexRouteImport
       parentRoute: typeof AdminProtectedRoute
     }
+    '/admin/_protected/contacto': {
+      id: '/admin/_protected/contacto'
+      path: '/contacto'
+      fullPath: '/admin/contacto'
+      preLoaderRoute: typeof AdminProtectedContactoRouteImport
+      parentRoute: typeof AdminProtectedRoute
+    }
     '/admin/_protected/entrevistas': {
       id: '/admin/_protected/entrevistas'
       path: '/entrevistas'
@@ -386,11 +431,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProtectedEntrevistasRouteImport
       parentRoute: typeof AdminProtectedRoute
     }
+    '/admin/_protected/experiencias': {
+      id: '/admin/_protected/experiencias'
+      path: '/experiencias'
+      fullPath: '/admin/experiencias'
+      preLoaderRoute: typeof AdminProtectedExperienciasRouteImport
+      parentRoute: typeof AdminProtectedRoute
+    }
     '/admin/_protected/metodologia': {
       id: '/admin/_protected/metodologia'
       path: '/metodologia'
       fullPath: '/admin/metodologia'
       preLoaderRoute: typeof AdminProtectedMetodologiaRouteImport
+      parentRoute: typeof AdminProtectedRoute
+    }
+    '/admin/_protected/preguntas-frecuentes': {
+      id: '/admin/_protected/preguntas-frecuentes'
+      path: '/preguntas-frecuentes'
+      fullPath: '/admin/preguntas-frecuentes'
+      preLoaderRoute: typeof AdminProtectedPreguntasFrecuentesRouteImport
       parentRoute: typeof AdminProtectedRoute
     }
     '/admin/_protected/programas': {
@@ -411,16 +470,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminProtectedRouteChildren {
+  AdminProtectedContactoRoute: typeof AdminProtectedContactoRoute
   AdminProtectedEntrevistasRoute: typeof AdminProtectedEntrevistasRoute
+  AdminProtectedExperienciasRoute: typeof AdminProtectedExperienciasRoute
   AdminProtectedMetodologiaRoute: typeof AdminProtectedMetodologiaRoute
+  AdminProtectedPreguntasFrecuentesRoute: typeof AdminProtectedPreguntasFrecuentesRoute
   AdminProtectedProgramasRoute: typeof AdminProtectedProgramasRoute
   AdminProtectedSesionesRoute: typeof AdminProtectedSesionesRoute
   AdminProtectedIndexRoute: typeof AdminProtectedIndexRoute
 }
 
 const AdminProtectedRouteChildren: AdminProtectedRouteChildren = {
+  AdminProtectedContactoRoute: AdminProtectedContactoRoute,
   AdminProtectedEntrevistasRoute: AdminProtectedEntrevistasRoute,
+  AdminProtectedExperienciasRoute: AdminProtectedExperienciasRoute,
   AdminProtectedMetodologiaRoute: AdminProtectedMetodologiaRoute,
+  AdminProtectedPreguntasFrecuentesRoute:
+    AdminProtectedPreguntasFrecuentesRoute,
   AdminProtectedProgramasRoute: AdminProtectedProgramasRoute,
   AdminProtectedSesionesRoute: AdminProtectedSesionesRoute,
   AdminProtectedIndexRoute: AdminProtectedIndexRoute,

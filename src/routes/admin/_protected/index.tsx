@@ -44,7 +44,7 @@ function AdminHeroPage() {
         <div>
           <h1 className="font-serif text-3xl md:text-4xl text-earth">Hero Section</h1>
           <p className="text-earth/60 mt-2 text-sm">
-            Administra el título, texto e imágenes de la pantalla principal, así como los recursos gratuitos descargables.
+            Administra el título, texto e imagen principal de la pantalla de inicio, así como los recursos gratuitos descargables.
           </p>
         </div>
         <button
@@ -73,6 +73,9 @@ function AdminHeroPage() {
                   rows={2}
                   className="w-full bg-sand/50 border border-earth/10 rounded-2xl px-4 py-3 text-lg font-serif focus:outline-none focus:border-sage transition-colors resize-none"
                 />
+                <p className="text-xs text-earth/50 mt-1.5">
+                  Tip: escribí entre asteriscos (ej. <span className="font-mono text-earth/70">*origen*</span>) para destacar una palabra en cursiva y color.
+                </p>
               </div>
               <div>
                 <label className="eyebrow text-earth/60 block mb-2">Subtítulo / Descripción</label>
@@ -234,87 +237,70 @@ function AdminHeroPage() {
           </section>
         </div>
 
-        {/* Imágenes */}
+        {/* Imagen Principal */}
         <div className="space-y-6">
           <section className="bg-cream ring-1 ring-earth/10 rounded-3xl p-6 md:p-8">
             <h2 className="font-serif text-2xl text-earth mb-6 flex items-center gap-2">
-              <ImageIcon className="size-5 text-rose" /> Imágenes
+              <ImageIcon className="size-5 text-rose" /> Imagen Principal
             </h2>
 
-            <div className="space-y-8">
-              {/* Imagen Principal */}
-              <div>
-                <label className="eyebrow text-earth/60 block mb-4">Imagen Principal (Grande)</label>
-                <div className="relative group overflow-hidden rounded-2xl ring-1 ring-earth/10 aspect-[4/5] bg-sand">
-                  {data.mainImage ? (
-                    <img src={data.mainImage} alt="Main" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-earth/30">
-                      <ImageIcon className="size-12" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-earth/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <label className="cursor-pointer bg-cream text-earth px-4 py-2 rounded-full text-sm font-medium shadow-soft flex items-center gap-2 hover:bg-sand transition-colors">
-                      <Upload className="size-4" /> Cambiar
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            toast.loading("Subiendo imagen...", { id: "upload-img1" });
-                            try {
-                              const url = await uploadFile(file, 'images');
-                              setData({ ...data, mainImage: url });
-                              toast.success("Imagen subida", { id: "upload-img1" });
-                            } catch(err) {
-                              toast.error("Error al subir", { id: "upload-img1" });
-                            }
-                          }
-                        }}
-                      />
-                    </label>
+            <div className="space-y-4">
+              <label className="eyebrow text-earth/60 block">Fotografía del Hero</label>
+              <div className="relative group overflow-hidden rounded-2xl ring-1 ring-earth/10 aspect-[4/5] bg-sand">
+                {data.mainImage ? (
+                  <img src={data.mainImage} alt="Imagen principal del Hero" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-earth/30">
+                    <ImageIcon className="size-12" />
                   </div>
+                )}
+                <div className="absolute inset-0 bg-earth/40 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:flex items-center justify-center">
+                  <label className="cursor-pointer bg-cream text-earth px-4 py-2 rounded-full text-sm font-medium shadow-soft flex items-center gap-2 hover:bg-sand transition-colors">
+                    <Upload className="size-4" /> Cambiar imagen
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          toast.loading("Subiendo imagen...", { id: "upload-img1" });
+                          try {
+                            const url = await uploadFile(file, "images");
+                            setData({ ...data, mainImage: url });
+                            toast.success("Imagen subida", { id: "upload-img1" });
+                          } catch (err) {
+                            toast.error("Error al subir la imagen", { id: "upload-img1" });
+                          }
+                        }
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 
-              {/* Imagen Secundaria */}
-              <div>
-                <label className="eyebrow text-earth/60 block mb-4">Imagen Secundaria (Pequeña)</label>
-                <div className="relative group overflow-hidden rounded-2xl ring-1 ring-earth/10 aspect-video bg-sand">
-                  {data.secondaryImage ? (
-                    <img src={data.secondaryImage} alt="Secondary" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-earth/30">
-                      <ImageIcon className="size-8" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-earth/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <label className="cursor-pointer bg-cream text-earth px-4 py-2 rounded-full text-sm font-medium shadow-soft flex items-center gap-2 hover:bg-sand transition-colors">
-                      <Upload className="size-4" /> Cambiar
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            toast.loading("Subiendo imagen...", { id: "upload-img2" });
-                            try {
-                              const url = await uploadFile(file, 'images');
-                              setData({ ...data, secondaryImage: url });
-                              toast.success("Imagen subida", { id: "upload-img2" });
-                            } catch (err) {
-                              toast.error("Error al subir", { id: "upload-img2" });
-                            }
-                          }
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
+              {/* Botón siempre visible (ideal para móvil y escritorio) */}
+              <label className="w-full cursor-pointer bg-sand/70 hover:bg-sand text-earth border border-earth/10 px-4 py-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-2 transition-colors">
+                <Upload className="size-3.5" /> Subir nueva foto
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      toast.loading("Subiendo imagen...", { id: "upload-img1" });
+                      try {
+                        const url = await uploadFile(file, "images");
+                        setData({ ...data, mainImage: url });
+                        toast.success("Imagen subida", { id: "upload-img1" });
+                      } catch (err) {
+                        toast.error("Error al subir la imagen", { id: "upload-img1" });
+                      }
+                    }
+                  }}
+                />
+              </label>
             </div>
           </section>
         </div>

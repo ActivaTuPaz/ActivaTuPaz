@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Download, FileText, Headphones, Heart, MessageCircle, Sparkles, TreeDeciduous } from "lucide-react";
 import { getHeroData } from "@/lib/admin-data";
-import { WHATSAPP_URL } from "@/lib/contact";
+import { useContact } from "@/hooks/use-contact";
 import lorenaReal from "@/assets/lorena-real.jpg";
 
 export const Route = createFileRoute("/recursos")({
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/recursos")({
 
 function RecursosPage() {
   const { heroData } = Route.useLoaderData();
+  const { whatsappUrl } = useContact();
 
   return (
     <div className="bg-sand min-h-screen">
@@ -131,7 +132,7 @@ function RecursosPage() {
                 <ArrowRight className="size-3.5" />
               </Link>
               <a
-                href={WHATSAPP_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs font-medium tracking-wide border border-earth/20 text-earth hover:border-earth/40 hover:bg-earth/5 transition-all duration-300"

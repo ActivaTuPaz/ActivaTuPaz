@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Check, Globe, Heart, Leaf, MapPin, Sparkles, Sun, TreeDeciduous, Users, Loader2, Clock, Calendar } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ArrowRight, Check, Globe, Heart, Leaf, MapPin, Sparkles, Sun, TreeDeciduous, Users, Clock, Calendar } from "lucide-react";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import darYRecibir from "@/assets/dar-y-recibir.jpg";
-import { WHATSAPP_URL } from "@/lib/contact";
-import { getProgramsData, ProgramsData } from "@/lib/admin-data";
+import { useContact } from "@/hooks/use-contact";
+import { getProgramsData, defaultProgramsData } from "@/lib/admin-data";
 
 export const Route = createFileRoute("/dar-y-recibir")({
   head: () => ({
@@ -156,14 +157,31 @@ const incluye = [
   "Modalidad online o presencial en La Plata",
 ];
 
+function formatProgramHeading(name: string) {
+  const words = name.trim().split(" ");
+  if (words.length <= 1) return <span className="italic">{name}</span>;
+  const last = words.pop();
+  return (
+    <>
+      {words.join(" ")} <span className="italic">{last}</span>
+    </>
+  );
+}
+
 function DarYRecibir() {
-  const [programsData, setProgramsData] = useState<ProgramsData | null>(null);
+  const { whatsappUrl } = useContact();
+  const { data: programsData = defaultProgramsData } = useQuery({
+    queryKey: ["programs-data"],
+    queryFn: getProgramsData,
+    placeholderData: defaultProgramsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const data = programsData.darYRecibir;
 
   useEffect(() => {
-    getProgramsData().then(setProgramsData);
-  }, []);
-
-  const data = programsData?.darYRecibir;
+    document.title = `${data.name} — Programa exclusivo para mujeres | Lorena Calcopietro`;
+  }, [data.name]);
 
   const renderIcon = (name: string, className: string) => {
     switch (name) {
@@ -182,9 +200,9 @@ function DarYRecibir() {
       <section className="relative px-6 pt-12 pb-20 overflow-hidden">
         <div className="max-w-screen-xl mx-auto grid md:grid-cols-2 gap-12 items-center">
           <div className="text-center md:text-left order-2 md:order-1">
-            <span className="eyebrow text-rose mb-6 inline-block animate-fade">Exclusivo para mujeres</span>
+            <span className="eyebrow text-rose mb-6 inline-block animate-fade">{data.cardEyebrow}</span>
             <h1 className="font-serif text-5xl md:text-7xl leading-[1.05] text-balance mb-6 animate-reveal">
-              Dar y <span className="italic">Recibir</span>.
+              {formatProgramHeading(data.name)}.
             </h1>
             <p className="text-base md:text-lg text-earth/70 leading-relaxed mb-10 text-pretty animate-reveal" style={{ animationDelay: "120ms" }}>
               Un programa para romper las creencias limitantes sobre dar y
@@ -192,7 +210,7 @@ function DarYRecibir() {
               deuda con nadie.
             </p>
             <a
-              href={WHATSAPP_URL}
+              href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 bg-earth text-sand px-8 py-4 rounded-full text-sm font-medium hover:bg-earth/90 transition-colors duration-500"
@@ -305,12 +323,7 @@ function DarYRecibir() {
 
       {/* INVERSIÓN / QUÉ INCLUYE */}
       <section className="py-24 px-6 bg-earth text-sand">
-        {!data ? (
-          <div className="flex justify-center items-center py-20">
-            <Loader2 className="size-8 text-sand animate-spin opacity-50" />
-          </div>
-        ) : (
-          <div className="max-w-screen-xl mx-auto animate-fade">
+        <div className="max-w-screen-xl mx-auto animate-fade">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="eyebrow text-rose">El programa</span>
             <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
@@ -333,7 +346,7 @@ function DarYRecibir() {
 
             <aside className="md:col-span-2 bg-sand/5 ring-1 ring-sand/10 rounded-3xl p-8 flex flex-col relative overflow-hidden">
               <span className="absolute -top-12 -right-12 size-40 rounded-full bg-rose/30 blur-3xl" aria-hidden="true" />
-              <span className="eyebrow text-rose mb-4 relative">Programa Dar y Recibir</span>
+              <span className="eyebrow text-rose mb-4 relative">Programa {data.name}</span>
               <div className="flex flex-wrap gap-4 text-xs text-sand/60 mb-6 relative">
                 {data.features.map(f => (
                   <span key={f.id} className="inline-flex items-center gap-1.5">{renderIcon(f.icon, "size-3.5")} {f.text}</span>
@@ -346,7 +359,7 @@ function DarYRecibir() {
                 {data.note}
               </p>
               <a
-                href={WHATSAPP_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-auto inline-flex items-center justify-center gap-2 bg-sand text-earth px-6 py-3.5 rounded-full text-sm font-medium hover:bg-rose hover:text-earth transition-colors relative"
@@ -356,7 +369,6 @@ function DarYRecibir() {
             </aside>
           </div>
         </div>
-        )}
       </section>
 
       {/* CTA */}
@@ -370,7 +382,7 @@ function DarYRecibir() {
             recibir desde otro lugar.
           </p>
           <a
-            href={WHATSAPP_URL}
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 bg-earth text-sand px-8 py-4 rounded-full text-sm font-medium hover:bg-earth/90 transition-colors"

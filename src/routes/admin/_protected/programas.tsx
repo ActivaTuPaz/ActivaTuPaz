@@ -1,15 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { getProgramsData, saveProgramsData, ProgramsData, ProgramData } from "@/lib/admin-data";
-import { Save, Plus, Trash2, List, Loader2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getProgramsData,
+  saveProgramsData,
+  ProgramsData,
+  ProgramData,
+} from "@/lib/admin-data";
+import { Save, List, Loader2, ExternalLink, Tag, DollarSign } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/_protected/programas")({
   component: AdminProgramsPage,
 });
 
+type ProgramKey = keyof ProgramsData;
+
+const PROGRAM_META: { key: ProgramKey; route: string }[] = [
+  { key: "desdeLaRaiz", route: "/desde-la-raiz" },
+  { key: "mujerReNace", route: "/mujer-re-nace" },
+  { key: "mentoriaMaestras", route: "/mentoria-maestras" },
+  { key: "darYRecibir", route: "/dar-y-recibir" },
+];
+
 function AdminProgramsPage() {
+  const queryClient = useQueryClient();
   const [data, setData] = useState<ProgramsData | null>(null);
+  const [activeKey, setActiveKey] = useState<ProgramKey>("desdeLaRaiz");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -17,81 +34,221 @@ function AdminProgramsPage() {
   }, []);
 
   const handleSave = async () => {
-    if (data) {
-      setSaving(true);
-      try {
-        await saveProgramsData(data);
-        toast.success("Cambios guardados con éxito", {
-          description: "La sección de Inversión de los programas ha sido actualizada.",
-        });
-      } catch (err) {
-        toast.error("Error al guardar");
-      } finally {
-        setSaving(false);
-      }
+    if (!data) return;
+    setSaving(true);
+    try {
+      await saveProgramsData(data);
+      await queryClient.invalidateQueries({ queryKey: ["programs-data"] });
+      toast.success("Cambios guardados con éxito", {
+        description: "Los nombres, textos e inversiones de tus programas se actualizaron en toda la web.",
+      });
+    } catch (err) {
+      toast.error("Error al guardar los programas");
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (!data) return (
-    <div className="flex justify-center items-center h-64">
-      <Loader2 className="size-8 animate-spin text-earth/50" />
-    </div>
-  );
-
-  const renderProgramEditor = (key: keyof ProgramsData, name: string) => {
-    const prog = data[key];
-
+  if (!data) {
     return (
-      <section className="bg-cream ring-1 ring-earth/10 rounded-3xl p-6 md:p-8 space-y-8">
-        <h2 className="font-serif text-2xl text-earth flex items-center gap-2 border-b border-earth/10 pb-4">
-          <List className="size-5 text-sage" /> Inversión: {name}
-        </h2>
-        
-        <div className="space-y-6">
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="size-8 animate-spin text-earth/50" />
+      </div>
+    );
+  }
+
+  const prog = data[activeKey];
+  const activeRoute = PROGRAM_META.find((m) => m.key === activeKey)?.route || "/";
+
+  const updateProg = (patch: Partial<ProgramData>) => {
+    setData({
+      ...data,
+      [activeKey]: {
+        ...prog,
+        ...patch,
+      },
+    });
+  };
+
+  return (
+    <div className="space-y-8 pb-20 animate-fade">
+      {/* Encabezado */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="font-serif text-3xl md:text-4xl text-earth">Programas</h1>
+          <p className="text-earth/60 mt-2 text-sm">
+            Editá el nombre, la presentación en el inicio y los detalles de inversión de tus 4 programas.
+          </p>
+        </div>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="inline-flex items-center gap-2 bg-sage text-sand px-6 py-3 rounded-full text-sm font-medium hover:bg-sage/90 transition-colors shadow-soft cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          {saving ? "Guardando..." : "Guardar Cambios"}
+        </button>
+      </div>
+
+      {/* Selector de Programa (4 pestañas fijas) */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-cream p-2 rounded-2xl ring-1 ring-earth/10">
+        {PROGRAM_META.map(({ key, route }) => {
+          const item = data[key];
+          const isActive = activeKey === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setActiveKey(key)}
+              className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl transition-all cursor-pointer text-left ${
+                isActive ? "bg-earth text-sand shadow-soft" : "hover:bg-earth/5 text-earth"
+              }`}
+            >
+              <div className="min-w-0">
+                <p className="font-serif text-base leading-tight truncate">{item.name}</p>
+                <p className={`text-xs mt-0.5 truncate ${isActive ? "text-sand/70" : "text-earth/55"}`}>
+                  {item.price}
+                </p>
+              </div>
+              <a
+                href={route}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                title="Ver página del programa"
+                className={`p-1.5 rounded-lg shrink-0 transition-colors ${
+                  isActive
+                    ? "text-sand/70 hover:text-sand hover:bg-sand/10"
+                    : "text-earth/45 hover:text-earth hover:bg-earth/5"
+                }`}
+              >
+                <ExternalLink className="size-3.5" />
+              </a>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* BLOQUE 1: IDENTIDAD GLOBAL Y TARJETA DE INICIO */}
+      <section className="bg-cream ring-1 ring-earth/10 rounded-3xl p-6 md:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-earth/10 pb-4">
+          <h2 className="font-serif text-2xl text-earth flex items-center gap-2">
+            <Tag className="size-5 text-bloom" /> Nombre y Tarjeta en el Inicio
+          </h2>
+          <a
+            href={activeRoute}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-sage hover:underline"
+          >
+            Ver página pública ({activeRoute}) <ExternalLink className="size-3.5" />
+          </a>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-5">
+          <div className="sm:col-span-2">
+            <label className="eyebrow text-earth/60 block mb-2">Nombre del Programa</label>
+            <input
+              type="text"
+              value={prog.name}
+              onChange={(e) => updateProg({ name: e.target.value })}
+              className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-3 text-xl font-serif focus:outline-none focus:border-sage transition-colors"
+            />
+            <p className="text-xs text-earth/55 mt-1.5">
+              Se actualiza automáticamente en el <strong>Menú Principal</strong>, <strong>Footer</strong>,{" "}
+              <strong>Carrusel del Inicio</strong>, <strong>Página del Programa</strong> y{" "}
+              <strong>Formulario de Entrevista Previa</strong>.
+            </p>
+          </div>
+
           <div>
-            <label className="eyebrow text-earth/60 block mb-2">Título Principal</label>
+            <label className="eyebrow text-earth/60 block mb-2">Etiqueta Superior (Eyebrow)</label>
+            <input
+              type="text"
+              value={prog.cardEyebrow}
+              onChange={(e) => updateProg({ cardEyebrow: e.target.value })}
+              placeholder="ej: Acompañamiento individual"
+              className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sage transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="eyebrow text-earth/60 block mb-2">Subtítulo de Encuentros (en Inicio)</label>
+            <input
+              type="text"
+              value={prog.cardPriceLabel}
+              onChange={(e) => updateProg({ cardPriceLabel: e.target.value })}
+              placeholder="ej: 4 encuentros · 2 meses"
+              className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sage transition-colors"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="eyebrow text-earth/60 block mb-2">Resumen Breve (Tarjeta en el Inicio)</label>
+            <textarea
+              value={prog.cardSummary}
+              onChange={(e) => updateProg({ cardSummary: e.target.value })}
+              rows={2}
+              className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sage transition-colors resize-none"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* BLOQUE 2: INVERSIÓN Y DETALLES */}
+      <section className="bg-cream ring-1 ring-earth/10 rounded-3xl p-6 md:p-8 space-y-6">
+        <div className="flex items-center justify-between border-b border-earth/10 pb-4">
+          <h2 className="font-serif text-2xl text-earth flex items-center gap-2">
+            <DollarSign className="size-5 text-sage" /> Inversión y Detalles: {prog.name}
+          </h2>
+        </div>
+
+        <div className="space-y-5">
+          <div>
+            <label className="eyebrow text-earth/60 block mb-2">Título de la Sección Inversión</label>
             <input
               type="text"
               value={prog.title}
-              onChange={(e) => setData({ ...data, [key]: { ...prog, title: e.target.value } })}
+              onChange={(e) => updateProg({ title: e.target.value })}
               className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-3 text-lg font-serif focus:outline-none focus:border-sage transition-colors"
             />
+            <p className="text-xs text-earth/50 mt-1">
+              Tip: usá asteriscos (ej. <span className="font-mono text-earth/70">*acompañar*</span>) para destacar en cursiva.
+            </p>
           </div>
+
           <div>
             <label className="eyebrow text-earth/60 block mb-2">Subtítulo / Descripción</label>
             <textarea
               value={prog.description}
-              onChange={(e) => setData({ ...data, [key]: { ...prog, description: e.target.value } })}
+              onChange={(e) => updateProg({ description: e.target.value })}
               rows={2}
               className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sage transition-colors resize-none"
             />
           </div>
         </div>
 
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <label className="eyebrow text-earth/60 block">Características (Etiquetas)</label>
-            <button
-              onClick={() => {
-                const newFeatures = [...prog.features, { id: Date.now().toString(), icon: "calendar", text: "Nueva" }];
-                setData({ ...data, [key]: { ...prog, features: newFeatures } });
-              }}
-              className="inline-flex items-center gap-1.5 bg-earth/5 hover:bg-earth/10 text-earth px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
-            >
-              <Plus className="size-3" /> Agregar
-            </button>
+        <div className="space-y-3 pt-2 border-t border-earth/10">
+          <div className="flex items-center justify-between">
+            <label className="eyebrow text-earth/60 flex items-center gap-2">
+              <List className="size-4 text-sage" /> Características ({prog.features.length} etiquetas fijas)
+            </label>
+            <span className="text-xs text-earth/45">Edición directa sin alterar el diseño</span>
           </div>
-          <div className="grid gap-3">
+          <div className="grid sm:grid-cols-3 gap-3">
             {prog.features.map((feat, index) => (
-              <div key={feat.id} className="flex items-center gap-3 bg-sand/50 p-3 rounded-xl ring-1 ring-earth/5">
+              <div
+                key={feat.id}
+                className="flex flex-col gap-2 bg-sand/50 p-3.5 rounded-2xl ring-1 ring-earth/5"
+              >
                 <select
                   value={feat.icon}
                   onChange={(e) => {
-                    const newFeatures = [...prog.features];
-                    newFeatures[index].icon = e.target.value;
-                    setData({ ...data, [key]: { ...prog, features: newFeatures } });
+                    const next = [...prog.features];
+                    next[index] = { ...next[index], icon: e.target.value };
+                    updateProg({ features: next });
                   }}
-                  className="bg-cream border border-earth/10 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-sage"
+                  className="bg-cream border border-earth/10 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-sage cursor-pointer"
                 >
                   <option value="calendar">Calendario</option>
                   <option value="clock">Reloj</option>
@@ -103,27 +260,15 @@ function AdminProgramsPage() {
                   type="text"
                   value={feat.text}
                   onChange={(e) => {
-                    const newFeatures = [...prog.features];
-                    newFeatures[index].text = e.target.value;
-                    setData({ ...data, [key]: { ...prog, features: newFeatures } });
+                    const next = [...prog.features];
+                    next[index] = { ...next[index], text: e.target.value };
+                    updateProg({ features: next });
                   }}
                   placeholder="ej: 4 encuentros"
-                  className="flex-1 bg-cream border border-earth/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sage"
+                  className="bg-cream border border-earth/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sage"
                 />
-                <button
-                  onClick={() => {
-                    const newFeatures = prog.features.filter((f) => f.id !== feat.id);
-                    setData({ ...data, [key]: { ...prog, features: newFeatures } });
-                  }}
-                  className="text-earth/40 hover:text-rose p-2"
-                >
-                  <Trash2 className="size-4" />
-                </button>
               </div>
             ))}
-            {prog.features.length === 0 && (
-              <p className="text-sm text-earth/50 italic py-2">No hay características.</p>
-            )}
           </div>
         </div>
 
@@ -133,7 +278,7 @@ function AdminProgramsPage() {
             <input
               type="text"
               value={prog.price}
-              onChange={(e) => setData({ ...data, [key]: { ...prog, price: e.target.value } })}
+              onChange={(e) => updateProg({ price: e.target.value })}
               placeholder="ej: $320.000"
               className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-3 text-lg font-serif focus:outline-none focus:border-sage transition-colors"
             />
@@ -143,25 +288,16 @@ function AdminProgramsPage() {
             <input
               type="text"
               value={prog.note}
-              onChange={(e) => setData({ ...data, [key]: { ...prog, note: e.target.value } })}
+              onChange={(e) => updateProg({ note: e.target.value })}
               placeholder="ej: consultá por la opción de abonar en 2 cuotas"
               className="w-full bg-sand/50 border border-earth/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sage transition-colors"
             />
           </div>
         </div>
       </section>
-    );
-  };
 
-  return (
-    <div className="space-y-10 pb-20 animate-fade">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="font-serif text-3xl md:text-4xl text-earth">Programas</h1>
-          <p className="text-earth/60 mt-2 text-sm">
-            Administra la sección de Inversión (precios, detalles y textos) de tus programas principales.
-          </p>
-        </div>
+      {/* Botón guardar inferior */}
+      <div className="flex justify-end pt-2">
         <button
           onClick={handleSave}
           disabled={saving}
@@ -170,13 +306,6 @@ function AdminProgramsPage() {
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {saving ? "Guardando..." : "Guardar Cambios"}
         </button>
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-8">
-        {renderProgramEditor("desdeLaRaiz", "Desde la Raíz")}
-        {renderProgramEditor("mujerReNace", "Mujer Re-Nace")}
-        {renderProgramEditor("darYRecibir", "Dar y Recibir")}
-        {renderProgramEditor("mentoriaMaestras", "Mentoría Maestras")}
       </div>
     </div>
   );

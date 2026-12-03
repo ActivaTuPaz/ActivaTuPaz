@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Calendar, Check, Clock, Eye, Globe, GraduationCap, Leaf, MapPin, Sparkles, Users, Loader2, Heart } from "lucide-react";
+import { ArrowRight, Calendar, Check, Clock, Eye, Globe, GraduationCap, Leaf, MapPin, Sparkles, Users, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import mentoriaMaestras from "@/assets/mentoria-maestras.jpg";
-import { WHATSAPP_URL } from "@/lib/contact";
-import { getProgramsData, ProgramsData } from "@/lib/admin-data";
+import { useContact } from "@/hooks/use-contact";
+import { getProgramsData, defaultProgramsData } from "@/lib/admin-data";
 
 export const Route = createFileRoute("/mentoria-maestras")({
   head: () => ({
@@ -150,14 +151,31 @@ const esParaVos = [
   "Querés construir una manera propia de trabajar.",
 ];
 
+function formatProgramHeading(name: string) {
+  const words = name.trim().split(" ");
+  if (words.length <= 1) return <span className="italic">{name}</span>;
+  const last = words.pop();
+  return (
+    <>
+      {words.join(" ")} <span className="italic">{last}</span>
+    </>
+  );
+}
+
 function MentoriaMaestras() {
-  const [programsData, setProgramsData] = useState<ProgramsData | null>(null);
+  const { whatsappUrl } = useContact();
+  const { data: programsData = defaultProgramsData } = useQuery({
+    queryKey: ["programs-data"],
+    queryFn: getProgramsData,
+    placeholderData: defaultProgramsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const data = programsData.mentoriaMaestras;
 
   useEffect(() => {
-    getProgramsData().then(setProgramsData);
-  }, []);
-
-  const data = programsData?.mentoriaMaestras;
+    document.title = `${data.name} — Armá tu propio método | Lorena Calcopietro`;
+  }, [data.name]);
 
   const renderIcon = (name: string, className: string) => {
     switch (name) {
@@ -175,9 +193,9 @@ function MentoriaMaestras() {
       {/* HERO */}
       <section className="px-6 pt-12 pb-20">
         <div className="max-w-screen-xl mx-auto text-center">
-          <span className="eyebrow text-sage mb-6 inline-block animate-fade">Para terapeutas y maestras</span>
+          <span className="eyebrow text-sage mb-6 inline-block animate-fade">{data.cardEyebrow}</span>
           <h1 className="font-serif text-5xl md:text-7xl leading-[1.05] text-balance mb-6 animate-reveal">
-            Mentoría para <span className="italic">Maestras</span>.
+            {formatProgramHeading(data.name)}.
           </h1>
           <p className="text-base md:text-lg text-earth/70 leading-relaxed max-w-2xl mx-auto text-pretty animate-reveal" style={{ animationDelay: "120ms" }}>
             Te acompaño a armar tu propio método para tus sesiones. De tener
@@ -186,7 +204,7 @@ function MentoriaMaestras() {
           </p>
           <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center animate-reveal" style={{ animationDelay: "180ms" }}>
             <a
-              href={WHATSAPP_URL}
+              href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-earth text-sand px-8 py-4 rounded-full text-sm font-medium hover:bg-earth/90 transition-colors duration-500"
@@ -284,12 +302,7 @@ function MentoriaMaestras() {
 
       {/* INVERSIÓN */}
       <section className="py-24 px-6 bg-earth text-sand">
-        {!data ? (
-          <div className="flex justify-center items-center py-20">
-            <Loader2 className="size-8 text-sand animate-spin opacity-50" />
-          </div>
-        ) : (
-          <div className="max-w-screen-xl mx-auto animate-fade">
+        <div className="max-w-screen-xl mx-auto animate-fade">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="eyebrow text-rose">Inversión</span>
             <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
@@ -315,7 +328,7 @@ function MentoriaMaestras() {
               <span className="inline-flex self-start items-center gap-1.5 bg-rose/20 text-rose text-[10px] uppercase tracking-[0.15em] px-3 py-1.5 rounded-full mb-4 relative">
                 <Sparkles className="size-3" /> Cupos limitados
               </span>
-              <span className="eyebrow text-rose mb-4 relative">Mentoría para Maestras</span>
+              <span className="eyebrow text-rose mb-4 relative">{data.name}</span>
               <div className="flex flex-wrap gap-4 text-xs text-sand/60 mb-6 relative">
                 {data.features.map(f => (
                   <span key={f.id} className="inline-flex items-center gap-1.5">{renderIcon(f.icon, "size-3.5")} {f.text}</span>
@@ -325,7 +338,7 @@ function MentoriaMaestras() {
                 <PriceReveal price={data.price} note={data.note} />
               </div>
               <a
-                href={WHATSAPP_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-auto inline-flex items-center justify-center gap-2 bg-sand text-earth px-6 py-3.5 rounded-full text-sm font-medium hover:bg-rose hover:text-earth transition-colors relative"
@@ -335,7 +348,6 @@ function MentoriaMaestras() {
             </aside>
           </div>
         </div>
-        )}
       </section>
 
       {/* QUIÉN TE ACOMPAÑA */}
@@ -384,7 +396,7 @@ function MentoriaMaestras() {
             método de acompañamiento.
           </p>
           <a
-            href={WHATSAPP_URL}
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 bg-earth text-sand px-8 py-4 rounded-full text-sm font-medium hover:bg-earth/90 transition-colors duration-500"

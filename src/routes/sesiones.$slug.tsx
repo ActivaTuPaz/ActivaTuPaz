@@ -1,5 +1,4 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,19 +18,63 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { WHATSAPP_NUMBER } from "@/lib/contact";
+import { useContact } from "@/hooks/use-contact";
 import { getSessionBySlug, SESSIONS_LIST, SessionDetail } from "@/data/sessions-data";
 import { ShareSessionButton } from "@/components/share-session-button";
-import { getSessionsData, SessionsData } from "@/lib/admin-data";
+import { getSessionsData, ManagedSessionData } from "@/lib/admin-data";
 import { Toaster } from "@/components/ui/sonner";
+
+type HydratedSession = SessionDetail & {
+  schedule: string;
+  paymentInfo: string;
+};
+
+function mergeDetailWithManaged(
+  base: SessionDetail,
+  managed: ManagedSessionData
+): HydratedSession {
+  return {
+    ...base,
+    title: managed.title,
+    eyebrow: managed.eyebrow,
+    badge: managed.badge,
+    duration: managed.duration,
+    modality: managed.modality,
+    schedule: managed.schedule,
+    paymentInfo: managed.paymentInfo,
+    price: managed.price,
+    oldPrice: managed.oldPrice,
+    hasPromo: managed.hasPromo,
+    whatsappMessage: managed.whatsappMessage,
+    image: managed.image || base.image,
+    shortDesc: managed.shortDesc,
+    tagline: managed.tagline,
+    fullDesc: managed.fullDesc,
+    phrasesQuote: managed.phrasesQuote,
+    paraQuien: managed.paraQuien,
+    beneficios: managed.beneficios,
+    pasos: managed.pasos,
+    queIncluye: managed.queIncluye,
+    faqs: managed.faqs,
+    shareTitle: `${managed.title} — Lorena Calcopietro`,
+    shareDescription: managed.shortDesc,
+  };
+}
 
 export const Route = createFileRoute("/sesiones/$slug")({
   loader: async ({ params }) => {
-    const session = getSessionBySlug(params.slug);
-    if (!session) {
+    const baseSession = getSessionBySlug(params.slug);
+    if (!baseSession) {
       throw notFound();
     }
-    return { session };
+    const sessionsData = await getSessionsData();
+    const key = baseSession.slug === "constelaciones" ? "constelaciones" : "exploradora";
+    const session = mergeDetailWithManaged(baseSession, sessionsData[key]);
+    const otherSessions = SESSIONS_LIST.filter((s) => s.slug !== baseSession.slug).map((s) => {
+      const otherKey = s.slug === "constelaciones" ? "constelaciones" : "exploradora";
+      return mergeDetailWithManaged(s, sessionsData[otherKey]);
+    });
+    return { session, otherSessions };
   },
   head: ({ loaderData }) => {
     const session = loaderData?.session;
@@ -86,31 +129,8 @@ export const Route = createFileRoute("/sesiones/$slug")({
 });
 
 function SesionDetailPage() {
-  const { session: staticSession } = Route.useLoaderData();
-  const [session, setSession] = useState<SessionDetail>(staticSession);
-
-  // Sync with Firestore if updated in admin
-  useEffect(() => {
-    getSessionsData().then((data: SessionsData) => {
-      if (data?.cards) {
-        const cardMatch = data.cards.find(
-          (c) =>
-            c.id === staticSession.id ||
-            c.title.toLowerCase().includes(staticSession.slug.slice(0, 5)) ||
-            staticSession.title.toLowerCase().includes(c.title.toLowerCase())
-        );
-        if (cardMatch) {
-          setSession((prev) => ({
-            ...prev,
-            price: cardMatch.price || prev.price,
-            oldPrice: cardMatch.oldPrice || prev.oldPrice,
-            hasPromo: typeof cardMatch.hasPromo === "boolean" ? cardMatch.hasPromo : prev.hasPromo,
-            duration: cardMatch.duration || prev.duration,
-          }));
-        }
-      }
-    });
-  }, [staticSession]);
+  const { session, otherSessions } = Route.useLoaderData();
+  const { getWhatsappUrl } = useContact();
 
   // Color mapping based on accent
   const accentText =
@@ -155,10 +175,33 @@ function SesionDetailPage() {
     }
   };
 
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(session.whatsappMessage)}`;
+  const whatsappUrl = getWhatsappUrl(session.whatsappMessage);
 
-  // Find other sessions for the catalog footer
-  const otherSessions = SESSIONS_LIST.filter((s) => s.slug !== session.slug);
+  const renderHeroTitle = () => {
+    if (session.heroHighlight && session.title.includes(session.heroHighlight)) {
+      const idx = session.title.indexOf(session.heroHighlight);
+      const before = session.title.slice(0, idx);
+      const after = session.title.slice(idx + session.heroHighlight.length);
+      return (
+        <>
+          {before}
+          <span className={`italic ${accentText}`}>{session.heroHighlight}</span>
+          {after}
+        </>
+      );
+    }
+    const words = session.title.trim().split(" ");
+    if (words.length > 1) {
+      const lastWord = words.pop();
+      return (
+        <>
+          {words.join(" ")}{" "}
+          <span className={`italic ${accentText}`}>{lastWord}</span>
+        </>
+      );
+    }
+    return <span className={`italic ${accentText}`}>{session.title}</span>;
+  };
 
   return (
     <div className="bg-sand min-h-screen text-earth selection:bg-rose/20">
@@ -214,8 +257,7 @@ function SesionDetailPage() {
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.08] text-balance mb-6">
-              {session.title.replace(session.heroHighlight, "")}
-              <span className={`italic ${accentText}`}>{session.heroHighlight}</span>
+              {renderHeroTitle()}
             </h1>
 
             <p className="text-lg md:text-xl text-earth/80 font-light leading-relaxed mb-6 text-pretty">
@@ -244,9 +286,9 @@ function SesionDetailPage() {
                 <p className="text-[10px] uppercase tracking-wider text-earth/50 font-semibold mb-1">
                   Modalidad
                 </p>
-                <p className="font-serif text-base text-earth flex items-center gap-1.5">
-                  <Globe className={`size-4 ${accentText}`} />
-                  Online o Presencial
+                <p className="font-serif text-sm sm:text-base text-earth flex items-center gap-1.5 leading-snug">
+                  <Globe className={`size-4 shrink-0 ${accentText}`} />
+                  <span className="truncate">{session.modality}</span>
                 </p>
               </div>
 
@@ -513,14 +555,14 @@ function SesionDetailPage() {
                 </div>
 
                 <div className="space-y-2 text-xs text-sand/75 mb-8">
-                  <p className="flex items-center gap-2">
-                    <Check className="size-3.5 text-rose" /> Pago por transferencia (Pesos AR) o PayPal
+                  <p className="flex items-start gap-2">
+                    <Check className="size-3.5 text-rose shrink-0 mt-0.5" /> <span>{session.paymentInfo}</span>
                   </p>
-                  <p className="flex items-center gap-2">
-                    <Check className="size-3.5 text-rose" /> Modalidad online (Zoom/Meet) o presencial La Plata
+                  <p className="flex items-start gap-2">
+                    <Check className="size-3.5 text-rose shrink-0 mt-0.5" /> <span>{session.modality}</span>
                   </p>
-                  <p className="flex items-center gap-2">
-                    <Check className="size-3.5 text-rose" /> Horarios flexibles de lunes a viernes
+                  <p className="flex items-start gap-2">
+                    <Check className="size-3.5 text-rose shrink-0 mt-0.5" /> <span>{session.schedule}</span>
                   </p>
                 </div>
               </div>
@@ -664,7 +706,7 @@ function SesionDetailPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hola Lorena, tengo una consulta sobre las sesiones individuales.")}`}
+              href={getWhatsappUrl("Hola Lorena, tengo una consulta sobre las sesiones individuales.")}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-earth text-sand px-7 py-3.5 rounded-full text-xs font-medium hover:bg-earth/90 transition-colors shadow-soft"

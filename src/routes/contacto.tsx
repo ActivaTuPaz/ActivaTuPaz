@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Instagram, Mail, MessageCircle, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
-import { WHATSAPP_NUMBER, WHATSAPP_URL, INSTAGRAM_URL, EMAIL } from "@/lib/contact";
+import { useContact } from "@/hooks/use-contact";
 import lorenaReal from "@/assets/lorena-real.jpg";
 
 export const Route = createFileRoute("/contacto")({
@@ -23,11 +23,12 @@ export const Route = createFileRoute("/contacto")({
 
 function Contacto() {
   const [form, setForm] = useState({ nombre: "", email: "", mensaje: "" });
+  const { whatsappUrl, instagramUrl, instagramHandle, email, getWhatsappUrl } = useContact();
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const text = `Hola Lorena, soy ${form.nombre}.\n\n${form.mensaje}\n\nMi email: ${form.email}`;
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    const url = getWhatsappUrl(text);
     window.open(url, "_blank", "noopener,noreferrer");
     toast.success("Abriendo WhatsApp para enviar tu mensaje.");
   };
@@ -99,22 +100,22 @@ function Contacto() {
               icon={<MessageCircle className="size-5 text-sage" />}
               title="WhatsApp"
               desc="Respuesta más rápida"
-              href={WHATSAPP_URL}
+              href={whatsappUrl}
               cta="Escribir ahora"
             />
             <ContactCard
               icon={<Instagram className="size-5 text-rose" />}
               title="Instagram"
               desc="Inspiración diaria"
-              href={INSTAGRAM_URL}
-              cta="@lorena.biodecodificacion"
+              href={instagramUrl}
+              cta={instagramHandle}
             />
             <ContactCard
               icon={<Mail className="size-5 text-clay" />}
               title="Email"
               desc="Para consultas más extensas"
-              href={`mailto:${EMAIL}`}
-              cta={EMAIL}
+              href={`mailto:${email}`}
+              cta={email}
             />
           </aside>
         </div>

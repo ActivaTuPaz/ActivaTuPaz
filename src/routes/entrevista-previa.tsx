@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Heart, Send, Sparkles, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
-import { saveEntrevista } from "@/lib/admin-data";
+import { saveEntrevista, getSessionsData, defaultSessionsData, getProgramsData, defaultProgramsData } from "@/lib/admin-data";
 
 export const Route = createFileRoute("/entrevista-previa")({
   head: () => ({
@@ -77,6 +78,20 @@ function EntrevistaPrevia() {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const navigate = useNavigate();
+
+  const { data: sessionsData = defaultSessionsData } = useQuery({
+    queryKey: ["sessions-data"],
+    queryFn: getSessionsData,
+    placeholderData: defaultSessionsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: programsData = defaultProgramsData } = useQuery({
+    queryKey: ["programs-data"],
+    queryFn: getProgramsData,
+    placeholderData: defaultProgramsData,
+    staleTime: 5 * 60 * 1000,
+  });
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -316,10 +331,24 @@ function EntrevistaPrevia() {
               className="w-full bg-cream border border-earth/10 rounded-full px-5 py-4 text-base focus:outline-none focus:border-sage transition-colors"
             >
               <option value="">No estoy segura aún</option>
-              <option value="Sesión Exploradora">Sesión Exploradora (30 min)</option>
-              <option value="Constelaciones Familiares">Constelaciones Familiares (90 min)</option>
-              <option value="Desde la Raíz">Programa Desde la Raíz</option>
-              <option value="Mujer Re-Nace">Programa Mujer Re-Nace</option>
+              <option value={sessionsData.exploradora.title}>
+                {sessionsData.exploradora.title} ({sessionsData.exploradora.duration})
+              </option>
+              <option value={sessionsData.constelaciones.title}>
+                {sessionsData.constelaciones.title} ({sessionsData.constelaciones.duration})
+              </option>
+              <option value={programsData.desdeLaRaiz.name}>
+                Programa {programsData.desdeLaRaiz.name}
+              </option>
+              <option value={programsData.mujerReNace.name}>
+                Programa {programsData.mujerReNace.name}
+              </option>
+              <option value={programsData.darYRecibir.name}>
+                Programa {programsData.darYRecibir.name}
+              </option>
+              <option value={programsData.mentoriaMaestras.name}>
+                {programsData.mentoriaMaestras.name}
+              </option>
             </select>
           </div>
           <Textarea

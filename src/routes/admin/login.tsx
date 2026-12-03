@@ -3,8 +3,15 @@ import { useState } from "react";
 import { Lock, ArrowRight } from "lucide-react";
 import { login } from "@/lib/auth";
 import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/admin/login")({
+  head: () => ({
+    meta: [
+      { title: "Acceso Admin — Lorena Calcopietro" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: AdminLogin,
 });
 
@@ -34,6 +41,7 @@ function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-sand flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      <Toaster position="top-right" richColors />
       {/* Background decoration */}
       <div className="absolute top-[-10%] right-[-5%] w-96 h-96 bg-rose/20 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-sage/20 rounded-full blur-[120px] pointer-events-none" />

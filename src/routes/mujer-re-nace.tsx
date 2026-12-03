@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Calendar, Check, Clock, Eye, Heart, Sparkles, Sun, Leaf, Loader2 } from "lucide-react";
+import { ArrowRight, Calendar, Check, Clock, Eye, Heart, Sparkles, Sun, Leaf } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import mujerRenace from "@/assets/mujer-renace.jpg";
-import { WHATSAPP_URL } from "@/lib/contact";
-import { getProgramsData, ProgramsData } from "@/lib/admin-data";
+import { useContact } from "@/hooks/use-contact";
+import { getProgramsData, defaultProgramsData } from "@/lib/admin-data";
 
 export const Route = createFileRoute("/mujer-re-nace")({
   head: () => ({
@@ -36,14 +37,31 @@ const incluye = [
   "Comunidad y acompañamiento entre mujeres",
 ];
 
+function formatProgramHeading(name: string) {
+  const words = name.trim().split(" ");
+  if (words.length <= 1) return <span className="italic">{name}</span>;
+  const last = words.pop();
+  return (
+    <>
+      {words.join(" ")} <span className="italic">{last}</span>
+    </>
+  );
+}
+
 function MujerRenace() {
-  const [programsData, setProgramsData] = useState<ProgramsData | null>(null);
+  const { whatsappUrl } = useContact();
+  const { data: programsData = defaultProgramsData } = useQuery({
+    queryKey: ["programs-data"],
+    queryFn: getProgramsData,
+    placeholderData: defaultProgramsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const data = programsData.mujerReNace;
 
   useEffect(() => {
-    getProgramsData().then(setProgramsData);
-  }, []);
-
-  const data = programsData?.mujerReNace;
+    document.title = `${data.name} — Experiencia femenina | Lorena Calcopietro`;
+  }, [data.name]);
 
   const renderIcon = (name: string, className: string) => {
     switch (name) {
@@ -62,16 +80,16 @@ function MujerRenace() {
       <section className="relative px-6 pt-12 pb-20 overflow-hidden">
         <div className="max-w-screen-xl mx-auto grid md:grid-cols-2 gap-12 items-center">
           <div className="text-center md:text-left order-2 md:order-1">
-            <span className="eyebrow text-rose mb-6 inline-block animate-fade">Experiencia femenina</span>
+            <span className="eyebrow text-rose mb-6 inline-block animate-fade">{data.cardEyebrow}</span>
             <h1 className="font-serif text-5xl md:text-7xl leading-[1.05] text-balance mb-6 animate-reveal">
-              Mujer <span className="italic">Re-Nace</span>.
+              {formatProgramHeading(data.name)}.
             </h1>
             <p className="text-base md:text-lg text-earth/70 leading-relaxed mb-10 text-pretty animate-reveal" style={{ animationDelay: "120ms" }}>
               Un espacio sagrado para reencontrarte con tu esencia, sanar el
               vínculo con lo femenino y volver a florecer desde adentro.
             </p>
             <a
-              href={WHATSAPP_URL}
+              href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 bg-earth text-sand px-8 py-4 rounded-full text-sm font-medium hover:bg-earth/90 transition-colors duration-500"
@@ -129,55 +147,49 @@ function MujerRenace() {
       {/* CTA */}
       {/* INVERSIÓN */}
       <section className="py-24 px-6 bg-rose/10 border-t border-earth/5">
-        {!data ? (
-          <div className="flex justify-center items-center py-20">
-            <Loader2 className="size-8 text-rose animate-spin opacity-50" />
+        <div className="max-w-screen-xl mx-auto animate-fade">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="eyebrow text-rose">Inversión</span>
+            <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
+              {data.title.includes('*') ? data.title.split('*').map((part, i) => i % 2 === 1 ? <span key={i} className="italic">{part}</span> : part) : data.title}
+            </h2>
+            <p className="text-earth/70 text-pretty whitespace-pre-wrap">
+              {data.description}
+            </p>
           </div>
-        ) : (
-          <div className="max-w-screen-xl mx-auto animate-fade">
-            <div className="text-center max-w-2xl mx-auto mb-14">
-              <span className="eyebrow text-rose">Inversión</span>
-              <h2 className="font-serif text-4xl md:text-5xl mt-4 mb-4 text-balance">
-                {data.title.includes('*') ? data.title.split('*').map((part, i) => i % 2 === 1 ? <span key={i} className="italic">{part}</span> : part) : data.title}
-              </h2>
-              <p className="text-earth/70 text-pretty whitespace-pre-wrap">
-                {data.description}
-              </p>
-            </div>
 
-            <div className="grid md:grid-cols-5 gap-8 max-w-5xl mx-auto">
-              <ul className="md:col-span-3 space-y-3">
-                {incluye.map((i) => (
-                  <li key={i} className="flex gap-3 items-start bg-cream ring-1 ring-earth/5 rounded-2xl px-5 py-4">
-                    <Check className="size-4 text-rose shrink-0 mt-1" />
-                    <span className="text-sm text-earth/80">{i}</span>
-                  </li>
+          <div className="grid md:grid-cols-5 gap-8 max-w-5xl mx-auto">
+            <ul className="md:col-span-3 space-y-3">
+              {incluye.map((i) => (
+                <li key={i} className="flex gap-3 items-start bg-cream ring-1 ring-earth/5 rounded-2xl px-5 py-4">
+                  <Check className="size-4 text-rose shrink-0 mt-1" />
+                  <span className="text-sm text-earth/80">{i}</span>
+                </li>
+              ))}
+            </ul>
+
+            <aside className="md:col-span-2 bg-earth text-sand rounded-3xl p-8 flex flex-col relative overflow-hidden">
+              <span className="absolute -top-12 -right-12 size-40 rounded-full bg-rose/30 blur-3xl" aria-hidden="true" />
+              <span className="eyebrow text-rose mb-4 relative">Programa {data.name}</span>
+              <div className="flex flex-wrap gap-4 text-xs text-sand/60 mb-6 relative">
+                {data.features.map(f => (
+                  <span key={f.id} className="inline-flex items-center gap-1.5">{renderIcon(f.icon, "size-3.5")} {f.text}</span>
                 ))}
-              </ul>
-
-              <aside className="md:col-span-2 bg-earth text-sand rounded-3xl p-8 flex flex-col relative overflow-hidden">
-                <span className="absolute -top-12 -right-12 size-40 rounded-full bg-rose/30 blur-3xl" aria-hidden="true" />
-                <span className="eyebrow text-rose mb-4 relative">Programa Mujer Re-Nace</span>
-                <div className="flex flex-wrap gap-4 text-xs text-sand/60 mb-6 relative">
-                  {data.features.map(f => (
-                    <span key={f.id} className="inline-flex items-center gap-1.5">{renderIcon(f.icon, "size-3.5")} {f.text}</span>
-                  ))}
-                </div>
-                <div className="relative">
-                  <PriceReveal price={data.price} note={data.note} />
-                </div>
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-auto inline-flex items-center justify-center gap-2 bg-sand text-earth px-6 py-3.5 rounded-full text-sm font-medium hover:bg-rose hover:text-earth transition-colors relative"
-                >
-                  Quiero re-nacer <ArrowRight className="size-4" />
-                </a>
-              </aside>
-            </div>
+              </div>
+              <div className="relative">
+                <PriceReveal price={data.price} note={data.note} />
+              </div>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-auto inline-flex items-center justify-center gap-2 bg-sand text-earth px-6 py-3.5 rounded-full text-sm font-medium hover:bg-rose hover:text-earth transition-colors relative"
+              >
+                Quiero re-nacer <ArrowRight className="size-4" />
+              </a>
+            </aside>
           </div>
-        )}
+        </div>
       </section>
 
       {/* TESTIMONIO */}
@@ -198,11 +210,11 @@ function MujerRenace() {
             Tu renacimiento empieza hoy.
           </h2>
           <p className="text-earth/70 mb-10">
-            Escribime y conversemos sobre cómo entrar a la próxima edición de
-            Mujer Re-Nace.
+            Escribime y conversemos sobre cómo entrar a la próxima edición de{" "}
+            {data.name}.
           </p>
           <a
-            href={WHATSAPP_URL}
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 bg-earth text-sand px-8 py-4 rounded-full text-sm font-medium hover:bg-earth/90 transition-colors"

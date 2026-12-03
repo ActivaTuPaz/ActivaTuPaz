@@ -1,8 +1,18 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Instagram, Mail, MessageCircle } from "lucide-react";
-import { WHATSAPP_URL, INSTAGRAM_URL, EMAIL } from "@/lib/contact";
+import { useContact } from "@/hooks/use-contact";
+import { getProgramsData, defaultProgramsData } from "@/lib/admin-data";
 
 export function SiteFooter() {
+  const { email, instagramUrl, whatsappUrl } = useContact();
+  const { data: programsData = defaultProgramsData } = useQuery({
+    queryKey: ["programs-data"],
+    queryFn: getProgramsData,
+    placeholderData: defaultProgramsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
   return (
     <footer className="bg-sand pt-24 pb-12 px-6 border-t border-earth/10">
       <div className="max-w-screen-xl mx-auto">
@@ -21,10 +31,10 @@ export function SiteFooter() {
             <h5 className="eyebrow text-earth/40">Navegar</h5>
             <ul className="space-y-2 text-sm flex flex-col items-center">
               <li><Link to="/" className="hover:text-rose transition-colors">Inicio</Link></li>
-              <li><Link to="/desde-la-raiz" className="hover:text-rose transition-colors">Desde la Raíz</Link></li>
-              <li><Link to="/mujer-re-nace" className="hover:text-rose transition-colors">Mujer Re-Nace</Link></li>
-              <li><Link to="/mentoria-maestras" className="hover:text-rose transition-colors">Mentoría para Maestras</Link></li>
-              <li><Link to="/dar-y-recibir" className="hover:text-rose transition-colors">Dar y Recibir</Link></li>
+              <li><Link to="/desde-la-raiz" className="hover:text-rose transition-colors">{programsData.desdeLaRaiz.name}</Link></li>
+              <li><Link to="/mujer-re-nace" className="hover:text-rose transition-colors">{programsData.mujerReNace.name}</Link></li>
+              <li><Link to="/mentoria-maestras" className="hover:text-rose transition-colors">{programsData.mentoriaMaestras.name}</Link></li>
+              <li><Link to="/dar-y-recibir" className="hover:text-rose transition-colors">{programsData.darYRecibir.name}</Link></li>
               <li><Link to="/sobre-mi" className="hover:text-rose transition-colors">Sobre mí</Link></li>
               <li><Link to="/contacto" className="hover:text-rose transition-colors">Contacto</Link></li>
             </ul>
@@ -32,15 +42,15 @@ export function SiteFooter() {
 
           <div className="space-y-4 flex flex-col items-center">
             <h5 className="eyebrow text-earth/40">Contacto</h5>
-            <a href={`mailto:${EMAIL}`} className="flex items-center justify-center gap-3 text-sm group">
+            <a href={`mailto:${email}`} className="flex items-center justify-center gap-3 text-sm group">
               <Mail className="size-4 text-sage" />
-              <span className="border-b border-earth/10 pb-0.5 group-hover:border-rose transition-colors">{EMAIL}</span>
+              <span className="border-b border-earth/10 pb-0.5 group-hover:border-rose transition-colors">{email}</span>
             </a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3 text-sm group">
+            <a href={instagramUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3 text-sm group">
               <Instagram className="size-4 text-sage" />
               <span className="border-b border-earth/10 pb-0.5 group-hover:border-rose transition-colors">Instagram</span>
             </a>
-            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3 text-sm group">
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3 text-sm group">
               <MessageCircle className="size-4 text-sage" />
               <span className="border-b border-earth/10 pb-0.5 group-hover:border-rose transition-colors">WhatsApp</span>
             </a>

@@ -16,8 +16,13 @@ export const Route = createFileRoute("/sitemap.xml")({
         const today = new Date().toISOString().split("T")[0];
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0", lastmod: today },
+          { path: "/sesiones/exploradora", changefreq: "monthly", priority: "0.9", lastmod: today },
+          { path: "/sesiones/constelaciones", changefreq: "monthly", priority: "0.9", lastmod: today },
           { path: "/desde-la-raiz", changefreq: "monthly", priority: "0.8", lastmod: today },
           { path: "/mujer-re-nace", changefreq: "monthly", priority: "0.8", lastmod: today },
+          { path: "/mentoria-maestras", changefreq: "monthly", priority: "0.8", lastmod: today },
+          { path: "/dar-y-recibir", changefreq: "monthly", priority: "0.8", lastmod: today },
+          { path: "/recursos", changefreq: "monthly", priority: "0.7", lastmod: today },
           { path: "/sobre-mi", changefreq: "monthly", priority: "0.6", lastmod: today },
           { path: "/contacto", changefreq: "monthly", priority: "0.6", lastmod: today },
         ];

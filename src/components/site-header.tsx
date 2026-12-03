@@ -1,19 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Menu, X, MessageCircle, ChevronDown } from "lucide-react";
-import { WHATSAPP_URL } from "@/lib/contact";
-
-const programLinks = [
-  { to: "/desde-la-raiz", label: "Desde la Raíz" },
-  { to: "/mujer-re-nace", label: "Mujer Re-Nace" },
-  { to: "/mentoria-maestras", label: "Mentoría para Maestras" },
-  { to: "/dar-y-recibir", label: "Dar y Recibir" },
-];
-
-const sessionLinks = [
-  { to: "/sesiones/$slug", params: { slug: "exploradora" }, label: "Sesión Exploradora" },
-  { to: "/sesiones/$slug", params: { slug: "constelaciones" }, label: "Constelaciones Familiares" },
-];
+import { useContact } from "@/hooks/use-contact";
+import { getSessionsData, defaultSessionsData, getProgramsData, defaultProgramsData } from "@/lib/admin-data";
 
 const utilityLinks = [
   { to: "/entrevista-previa", label: "Entrevista" },
@@ -23,6 +13,33 @@ const utilityLinks = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { whatsappUrl } = useContact();
+
+  const { data: sessionsData = defaultSessionsData } = useQuery({
+    queryKey: ["sessions-data"],
+    queryFn: getSessionsData,
+    placeholderData: defaultSessionsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: programsData = defaultProgramsData } = useQuery({
+    queryKey: ["programs-data"],
+    queryFn: getProgramsData,
+    placeholderData: defaultProgramsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const programLinks = [
+    { to: "/desde-la-raiz" as const, label: programsData.desdeLaRaiz.name },
+    { to: "/mujer-re-nace" as const, label: programsData.mujerReNace.name },
+    { to: "/mentoria-maestras" as const, label: programsData.mentoriaMaestras.name },
+    { to: "/dar-y-recibir" as const, label: programsData.darYRecibir.name },
+  ];
+
+  const sessionLinks = [
+    { to: "/sesiones/$slug" as const, params: { slug: "exploradora" }, label: sessionsData.exploradora.title },
+    { to: "/sesiones/$slug" as const, params: { slug: "constelaciones" }, label: sessionsData.constelaciones.title },
+  ];
 
   useEffect(() => {
     setOpen(false);
@@ -114,9 +131,8 @@ export function SiteHeader() {
                   <Link
                     key={u.label}
                     to={u.to}
-                    hash={u.hash}
                     activeProps={{ className: "text-rose font-semibold" }}
-                    activeOptions={{ exact: true, includeHash: !!u.hash }}
+                    activeOptions={{ exact: true }}
                     className="px-4 py-2.5 hover:text-rose transition-colors text-[10px] uppercase tracking-[0.15em] whitespace-nowrap text-left text-earth/70"
                   >
                     {u.label}
@@ -146,7 +162,7 @@ export function SiteHeader() {
         {/* Lado Derecho: Botón Reservar y Menú Móvil */}
         <div className="flex-1 flex justify-end items-center gap-4">
           <a
-            href={WHATSAPP_URL}
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="hidden sm:inline-flex items-center gap-2 bg-earth text-sand px-6 py-2.5 rounded-full text-xs font-medium tracking-wide hover:bg-earth/90 transition-colors whitespace-nowrap shrink-0"
@@ -228,7 +244,6 @@ export function SiteHeader() {
                   <li key={u.label}>
                     <Link
                       to={u.to}
-                      hash={u.hash}
                       activeProps={{ className: "text-earth font-semibold" }}
                       className="block text-sm text-earth/70 hover:text-rose transition-colors uppercase tracking-widest"
                     >

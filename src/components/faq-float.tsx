@@ -1,45 +1,31 @@
 import { useState, useRef, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, HelpCircle, MessageCircle, X } from "lucide-react";
-import { WHATSAPP_URL } from "@/lib/contact";
+import { useContact } from "@/hooks/use-contact";
+import { getFaqsData, defaultFaqsData } from "@/lib/admin-data";
 
 export interface FaqItem {
   pregunta: string;
   respuesta: string;
 }
 
-export const GENERAL_FAQS: FaqItem[] = [
-  {
-    pregunta: "¿Funciona la sesión online igual que la presencial?",
-    respuesta:
-      "Sí, totalmente. El acompañamiento online es igual de profundo, empático y transformador. La presencia y la resonancia emocional no dependen del formato físico. Acompaño a consultantes de toda Argentina y diversos países por videollamada con total calidez.",
-  },
-  {
-    pregunta: "¿En cuánto tiempo se sienten los cambios?",
-    respuesta:
-      "Cada proceso es único. La gran mayoría de los consultantes siente alivio, mayor claridad y una nueva comprensión de su situación desde el primer encuentro. Luego, los programas o ejercicios de anclaje permiten que esa transformación se asiente en tu vida cotidiana.",
-  },
-  {
-    pregunta: "¿Cuál es la diferencia entre la Sesión Exploradora y una sesión profunda?",
-    respuesta:
-      "La Sesión Exploradora (30 min) es un primer puente de confianza para poner en palabras lo que estás viviendo, ordenar el motivo de consulta y orientarte con calma. Las sesiones profundas (como Constelaciones de 90 min) abordan de lleno el árbol genealógico y desatan nudos o lealtades específicas.",
-  },
-  {
-    pregunta: "¿Qué pasa si no puedo continuar con un programa?",
-    respuesta:
-      "Podemos conversarlo en cualquier momento. Si sentís que no es tu momento o necesitás una pausa, ajustamos la frecuencia o detenemos el proceso con total comprensión y respeto hacia tu ritmo.",
-  },
-  {
-    pregunta: "¿Cómo sé si este proceso es para mí?",
-    respuesta:
-      "Si sentís que hay un síntoma físico, un patrón recurrente o un bloqueo vincular que te incomoda y querés mirarlo con amor y sin juicio, este espacio es para vos. La Sesión Exploradora es la puerta ideal para sentir si mi mirada terapéutica resuena con lo que estás necesitando.",
-  },
-];
+export const GENERAL_FAQS: FaqItem[] = defaultFaqsData.items;
 
 export function FaqFloat() {
   const [isOpen, setIsOpen] = useState(false);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const { whatsappUrl } = useContact();
+
+  const { data: faqsData = defaultFaqsData } = useQuery({
+    queryKey: ["faqs-data"],
+    queryFn: getFaqsData,
+    placeholderData: defaultFaqsData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const faqs = faqsData.items;
 
   // Cerrar al hacer clic fuera del card y del botón
   useEffect(() => {
@@ -125,7 +111,7 @@ export function FaqFloat() {
 
         {/* Lista de preguntas con acordeón interactivo */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1 divide-y divide-earth/5">
-          {GENERAL_FAQS.map((faq, idx) => {
+          {faqs.map((faq, idx) => {
             const isItemOpen = openIndex === idx;
             return (
               <div key={idx} className={idx > 0 ? "pt-2.5" : ""}>
@@ -154,7 +140,7 @@ export function FaqFloat() {
         <div className="p-3.5 sm:p-4 border-t border-earth/10 bg-sand/80 flex items-center justify-between gap-3 text-xs">
           <span className="text-earth/65">¿Tenés otra duda?</span>
           <a
-            href={WHATSAPP_URL}
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-earth hover:text-rose font-medium border-b border-earth/20 hover:border-rose/50 pb-0.5 transition-colors"

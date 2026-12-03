@@ -1,19 +1,20 @@
 import { useState, useRef, useEffect } from "react";
-import { WHATSAPP_NUMBER } from "@/lib/contact";
+import { useContact } from "@/hooks/use-contact";
 import { MessageCircle, X } from "lucide-react";
 
 export function WhatsAppFloat() {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { getWhatsappUrl, whatsappMessage } = useContact();
 
   const options = [
-    "Hola Lorena, me gustaría agendar una sesión.",
+    whatsappMessage,
     "Hola Lorena, quiero consultar por la disponibilidad de turnos para una sesión individual de biodecodificación.",
     "Hola Lorena, quisiera recibir más información sobre tus programas y modalidades de acompañamiento."
   ];
 
   const handleOptionClick = (message: string) => {
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const url = getWhatsappUrl(message);
     window.open(url, "_blank");
     setIsOpen(false);
   };
