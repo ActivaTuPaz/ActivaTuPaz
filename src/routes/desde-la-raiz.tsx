@@ -29,13 +29,6 @@ const dirigido = [
   "Querés conocerte desde un lugar más amoroso y consciente.",
 ];
 
-const proceso = [
-  { n: "01", t: "Sesión de escucha", d: "Espacio inicial para que pongas en palabras lo que sentís y delineemos juntas tu propósito." },
-  { n: "02", t: "Mapa transgeneracional", d: "Exploramos tu árbol familiar y las memorias que se manifiestan en tu presente." },
-  { n: "03", t: "Trabajo bio-emocional", d: "Identificamos la emoción biológica detrás del síntoma y abrimos camino a la sanación." },
-  { n: "04", t: "Integración", d: "Anclamos los cambios con prácticas concretas para tu vida cotidiana." },
-];
-
 const incluye = [
   "4 encuentros individuales de 120 minutos",
   "Acompañamiento sostenido durante 2 meses",
@@ -66,6 +59,11 @@ function DesdeLaRaiz() {
   });
 
   const data = programsData.desdeLaRaiz;
+  const processSteps = (
+    data.processSteps && data.processSteps.length > 0
+      ? data.processSteps
+      : defaultProgramsData.desdeLaRaiz.processSteps || []
+  ).slice(0, 4);
 
   useEffect(() => {
     document.title = `${data.name} — Acompañamiento terapéutico | Lorena Calcopietro`;
@@ -149,12 +147,31 @@ function DesdeLaRaiz() {
             <span className="eyebrow text-rose">Proceso</span>
             <h2 className="font-serif text-4xl md:text-5xl mt-4 text-balance">Cómo trabajamos juntas</h2>
           </div>
-          <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {proceso.map((p) => (
-              <li key={p.n} className="bg-sand/5 ring-1 ring-sand/10 rounded-3xl p-8">
-                <span className="font-serif italic text-rose text-2xl block mb-4">{p.n}</span>
-                <h3 className="font-serif text-xl mb-3">{p.t}</h3>
-                <p className="text-sm text-sand/70 leading-relaxed">{p.d}</p>
+          <ol
+            className={`grid gap-6 mx-auto ${
+              processSteps.length === 1
+                ? "grid-cols-1 max-w-md"
+                : processSteps.length === 2
+                ? "grid-cols-1 md:grid-cols-2 max-w-3xl"
+                : processSteps.length === 3
+                ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-5xl"
+                : "grid-cols-1 md:grid-cols-2 lg:grid-cols-4 max-w-screen-xl"
+            }`}
+          >
+            {processSteps.map((p, idx) => (
+              <li
+                key={p.id || idx}
+                className={`bg-sand/5 ring-1 ring-sand/10 rounded-3xl p-8 ${
+                  processSteps.length === 3 && idx === 2
+                    ? "md:col-span-2 md:max-w-md md:w-full md:mx-auto lg:col-span-1 lg:max-w-none"
+                    : ""
+                }`}
+              >
+                <span className="font-serif italic text-rose text-2xl block mb-4">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <h3 className="font-serif text-xl mb-3">{p.title}</h3>
+                <p className="text-sm text-sand/70 leading-relaxed">{p.description}</p>
               </li>
             ))}
           </ol>

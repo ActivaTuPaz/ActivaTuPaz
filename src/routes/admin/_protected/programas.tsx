@@ -6,8 +6,22 @@ import {
   saveProgramsData,
   ProgramsData,
   ProgramData,
+  ProgramProcessStep,
+  defaultProgramsData,
 } from "@/lib/admin-data";
-import { Save, List, Loader2, ExternalLink, Tag, DollarSign } from "lucide-react";
+import {
+  Save,
+  List,
+  Loader2,
+  ExternalLink,
+  Tag,
+  DollarSign,
+  Plus,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Layers,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/_protected/programas")({
@@ -35,12 +49,22 @@ function AdminProgramsPage() {
 
   const handleSave = async () => {
     if (!data) return;
+    const rawSteps = data.desdeLaRaiz.processSteps || [];
+    const nonEmptySteps = rawSteps.filter((s) => s.title.trim() || s.description.trim());
+    const cleanedData: ProgramsData = {
+      ...data,
+      desdeLaRaiz: {
+        ...data.desdeLaRaiz,
+        processSteps: (nonEmptySteps.length > 0 ? nonEmptySteps : rawSteps).slice(0, 4),
+      },
+    };
     setSaving(true);
     try {
-      await saveProgramsData(data);
+      await saveProgramsData(cleanedData);
+      setData(cleanedData);
       await queryClient.invalidateQueries({ queryKey: ["programs-data"] });
       toast.success("Cambios guardados con éxito", {
-        description: "Los nombres, textos e inversiones de tus programas se actualizaron en toda la web.",
+        description: "Los nombres, textos, proceso e inversiones de tus programas se actualizaron en toda la web.",
       });
     } catch (err) {
       toast.error("Error al guardar los programas");
@@ -194,6 +218,154 @@ function AdminProgramsPage() {
           </div>
         </div>
       </section>
+
+      {/* BLOQUE 2 (solo Desde el Origen / desdeLaRaiz): PROCESO — CÓMO TRABAJAMOS JUNTAS */}
+      {activeKey === "desdeLaRaiz" && (() => {
+        const steps: ProgramProcessStep[] =
+          prog.processSteps && prog.processSteps.length > 0
+            ? prog.processSteps
+            : defaultProgramsData.desdeLaRaiz.processSteps || [];
+        const canAdd = steps.length < 4;
+        const canRemove = steps.length > 1;
+
+        const handleAddStep = () => {
+          if (!canAdd) return;
+          updateProg({
+            processSteps: [
+              ...steps,
+              {
+                id: Date.now().toString(),
+                title: "",
+                description: "",
+              },
+            ],
+          });
+        };
+
+        const handleRemoveStep = (id: string) => {
+          if (!canRemove) return;
+          updateProg({
+            processSteps: steps.filter((s) => s.id !== id),
+          });
+        };
+
+        const handleMoveStep = (index: number, direction: -1 | 1) => {
+          const target = index + direction;
+          if (target < 0 || target >= steps.length) return;
+          const next = [...steps];
+          const [moved] = next.splice(index, 1);
+          next.splice(target, 0, moved);
+          updateProg({ processSteps: next });
+        };
+
+        const handleUpdateStep = (
+          index: number,
+          field: "title" | "description",
+          value: string
+        ) => {
+          const next = [...steps];
+          next[index] = { ...next[index], [field]: value };
+          updateProg({ processSteps: next });
+        };
+
+        return (
+          <section className="bg-cream ring-1 ring-earth/10 rounded-3xl p-6 md:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-earth/10 pb-4">
+              <div>
+                <h2 className="font-serif text-2xl text-earth flex items-center gap-2">
+                  <Layers className="size-5 text-rose" /> Proceso — "Cómo trabajamos juntas"
+                </h2>
+                <p className="text-xs text-earth/55 mt-1">
+                  El número (01, 02...) se asigna automáticamente. Máximo 4 tarjetas; si cargás menos, la web las centra solas.
+                </p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="text-xs font-medium text-earth/60 bg-sand px-3 py-1.5 rounded-full ring-1 ring-earth/10">
+                  {steps.length} / 4 tarjetas
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAddStep}
+                  disabled={!canAdd}
+                  title={canAdd ? "Agregar tarjeta de proceso" : "Máximo 4 tarjetas"}
+                  className="inline-flex items-center gap-1.5 bg-earth text-sand px-4 py-2 rounded-full text-xs font-medium hover:bg-earth/90 transition-colors shadow-soft cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Plus className="size-3.5" /> Agregar tarjeta
+                </button>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              {steps.map((step, index) => {
+                const autoNumber = String(index + 1).padStart(2, "0");
+                return (
+                  <div
+                    key={step.id}
+                    className="bg-sand/50 ring-1 ring-earth/10 rounded-2xl p-5 space-y-4 flex flex-col"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-earth/10 pb-2.5">
+                      <span className="font-serif italic text-rose text-xl leading-none">
+                        {autoNumber}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveStep(index, -1)}
+                          disabled={index === 0}
+                          title="Mover antes"
+                          className="p-1.5 rounded-lg text-earth/50 hover:text-earth hover:bg-earth/5 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        >
+                          <ArrowUp className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveStep(index, 1)}
+                          disabled={index === steps.length - 1}
+                          title="Mover después"
+                          className="p-1.5 rounded-lg text-earth/50 hover:text-earth hover:bg-earth/5 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        >
+                          <ArrowDown className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveStep(step.id)}
+                          disabled={!canRemove}
+                          title={canRemove ? "Eliminar tarjeta" : "Debe quedar al menos 1 tarjeta"}
+                          className="p-1.5 rounded-lg text-earth/45 hover:text-rose hover:bg-rose/10 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer ml-1"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="eyebrow text-earth/60 block mb-1.5">Título</label>
+                      <input
+                        type="text"
+                        value={step.title}
+                        onChange={(e) => handleUpdateStep(index, "title", e.target.value)}
+                        placeholder="ej: Sesión de escucha"
+                        className="w-full bg-cream border border-earth/10 rounded-xl px-3.5 py-2 text-sm font-serif focus:outline-none focus:border-sage transition-colors"
+                      />
+                    </div>
+
+                    <div className="flex-1">
+                      <label className="eyebrow text-earth/60 block mb-1.5">Texto debajo</label>
+                      <textarea
+                        value={step.description}
+                        onChange={(e) => handleUpdateStep(index, "description", e.target.value)}
+                        rows={3}
+                        placeholder="Descripción breve de este paso del proceso..."
+                        className="w-full bg-cream border border-earth/10 rounded-xl px-3.5 py-2 text-xs leading-relaxed focus:outline-none focus:border-sage transition-colors resize-none"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* BLOQUE 2: INVERSIÓN Y DETALLES */}
       <section className="bg-cream ring-1 ring-earth/10 rounded-3xl p-6 md:p-8 space-y-6">

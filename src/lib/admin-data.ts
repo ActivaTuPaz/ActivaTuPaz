@@ -598,6 +598,12 @@ export type ProgramFeature = {
   text: string;
 };
 
+export type ProgramProcessStep = {
+  id: string;
+  title: string;
+  description: string;
+};
+
 export type ProgramData = {
   name: string;
   cardEyebrow: string;
@@ -606,6 +612,7 @@ export type ProgramData = {
   title: string;
   description: string;
   features: ProgramFeature[];
+  processSteps?: ProgramProcessStep[];
   price: string;
   note: string;
 };
@@ -631,6 +638,32 @@ export const defaultProgramsData: ProgramsData = {
       { id: "1", icon: "calendar", text: "4 encuentros" },
       { id: "2", icon: "clock", text: "120 min" },
       { id: "3", icon: "sparkles", text: "2 meses" },
+    ],
+    processSteps: [
+      {
+        id: "1",
+        title: "Sesión de escucha",
+        description:
+          "Espacio inicial para que pongas en palabras lo que sentís y delineemos juntas tu propósito.",
+      },
+      {
+        id: "2",
+        title: "Mapa transgeneracional",
+        description:
+          "Exploramos tu árbol familiar y las memorias que se manifiestan en tu presente.",
+      },
+      {
+        id: "3",
+        title: "Trabajo bio-emocional",
+        description:
+          "Identificamos la emoción biológica detrás del síntoma y abrimos camino a la sanación.",
+      },
+      {
+        id: "4",
+        title: "Integración",
+        description:
+          "Anclamos los cambios con prácticas concretas para tu vida cotidiana.",
+      },
     ],
     price: "$320.000",
     note: "consultá por la opción de abonar en 2 cuotas sin recargo.",
@@ -692,7 +725,10 @@ function mergeProgram(
   fallback: ProgramData
 ): ProgramData {
   const rawFeatures = Array.isArray(raw?.features) ? raw.features : [];
-  return {
+  const hasProcessSteps = Array.isArray(fallback.processSteps);
+  const rawProcessSteps = Array.isArray(raw?.processSteps) ? raw.processSteps : [];
+
+  const merged: ProgramData = {
     name: raw?.name?.trim() ? raw.name : fallback.name,
     cardEyebrow: raw?.cardEyebrow ?? fallback.cardEyebrow,
     cardSummary: raw?.cardSummary ?? fallback.cardSummary,
@@ -709,6 +745,19 @@ function mergeProgram(
     price: raw?.price ?? fallback.price,
     note: raw?.note ?? fallback.note,
   };
+
+  if (hasProcessSteps) {
+    merged.processSteps =
+      rawProcessSteps.length > 0
+        ? rawProcessSteps.slice(0, 4).map((step, i) => ({
+            id: step?.id || String(i + 1),
+            title: typeof step?.title === "string" ? step.title : "",
+            description: typeof step?.description === "string" ? step.description : "",
+          }))
+        : fallback.processSteps!.map((s) => ({ ...s }));
+  }
+
+  return merged;
 }
 
 export async function getProgramsData(): Promise<ProgramsData> {
@@ -735,7 +784,16 @@ export async function getProgramsData(): Promise<ProgramsData> {
 
 export async function saveProgramsData(data: ProgramsData): Promise<void> {
   try {
-    await setDoc(doc(db, "content", "programs"), data);
+    const sanitized: ProgramsData = {
+      ...data,
+      desdeLaRaiz: {
+        ...data.desdeLaRaiz,
+        processSteps: Array.isArray(data.desdeLaRaiz.processSteps)
+          ? data.desdeLaRaiz.processSteps.slice(0, 4)
+          : defaultProgramsData.desdeLaRaiz.processSteps,
+      },
+    };
+    await setDoc(doc(db, "content", "programs"), sanitized);
   } catch (error) {
     console.error("Error saving programs data", error);
     throw error;
